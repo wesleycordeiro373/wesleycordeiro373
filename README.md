@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=12,20,24&height=180&section=header&text=Olá,%20eu%20sou%20[Seu%20Nome]%20👋&fontSize=36&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=Desenvolvedor%20Web%20em%20construção%20🚀&descAlignY=58&descSize=16" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=12,20,24&height=180&section=header&text=Olá,%20eu%20sou%20[WESLEY]%20👋&fontSize=36&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=Desenvolvedor%20Web%20em%20construção%20🚀&descAlignY=58&descSize=16" />
 
 </div>
 
