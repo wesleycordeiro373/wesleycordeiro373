@@ -1,0 +1,607 @@
+{% extends "base.html" %}
+{% block title %}Avaliação Emocional – SOS Emocional{% endblock %}
+{% block extra_css %}
+<style>
+.agendar-page {
+  min-height:100vh; padding:100px 24px 80px;
+  display:flex; align-items:flex-start; justify-content:center;
+  position:relative; overflow:hidden;
+}
+.agendar-page::before {
+  content:''; position:absolute; inset:0;
+  background: radial-gradient(ellipse 60% 50% at 60% 30%, rgba(201,168,224,0.28) 0%, transparent 70%);
+  pointer-events:none;
+}
+.agendar-inner { max-width:680px; width:100%; position:relative; z-index:2; }
+
+.agendar-header { text-align:center; margin-bottom:32px; }
+.agendar-header .icon {
+  width:72px; height:72px; margin:0 auto 16px;
+  background: linear-gradient(135deg,#b794d4,#7b5ea7);
+  border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-size:2rem; box-shadow:0 10px 36px rgba(123,94,167,0.35);
+  animation:pulse 3s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100% { box-shadow:0 10px 36px rgba(123,94,167,0.35); }
+  50%      { box-shadow:0 10px 50px rgba(123,94,167,0.55); }
+}
+.agendar-header h1 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:2.2rem; font-weight:300; margin-bottom:8px;
+}
+.agendar-header p { color:var(--muted); font-size:0.95rem; }
+
+.plano-info {
+  display:flex; align-items:center; gap:10px;
+  background: linear-gradient(135deg,rgba(201,168,224,0.15),rgba(183,148,212,0.1));
+  border:1px solid rgba(201,168,224,0.4); border-radius:14px;
+  padding:12px 18px; margin-bottom:28px; font-size:0.88rem; color:var(--deep);
+}
+
+/* STEPS */
+.steps-indicator {
+  display:flex; gap:0; margin-bottom:32px; border-radius:14px; overflow:hidden;
+  border:1px solid rgba(201,168,224,0.3);
+}
+.step-tab {
+  flex:1; padding:10px; text-align:center; font-size:0.82rem;
+  background:rgba(255,255,255,0.5); color:var(--muted); font-weight:500;
+  border-right:1px solid rgba(201,168,224,0.3); transition:all .25s;
+}
+.step-tab:last-child { border-right:none; }
+.step-tab.active {
+  background: linear-gradient(135deg,var(--deep),var(--lavender));
+  color:#fff;
+}
+.step-tab.done { background:rgba(109,190,153,0.15); color:#1e7a4e; }
+
+.form-step { display:none; }
+.form-step.active { display:block; }
+
+.section-label {
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.3rem; font-weight:400; color:var(--deep);
+  margin:24px 0 14px; padding-bottom:8px;
+  border-bottom:1px solid rgba(201,168,224,0.3);
+}
+
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.form-row-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
+
+.input-wrapper { position:relative; }
+.input-wrapper .input-icon {
+  position:absolute; left:14px; top:50%; transform:translateY(-50%);
+  font-size:0.95rem; pointer-events:none; z-index:1;
+}
+.input-wrapper.textarea-wrap .input-icon { top:14px; transform:none; }
+.input-wrapper input,
+.input-wrapper select { padding-left:42px !important; }
+.input-wrapper textarea { padding-left:42px !important; min-height:100px; }
+
+.radio-group { display:flex; gap:10px; flex-wrap:wrap; margin-top:6px; }
+.radio-option {
+  flex:1; min-width:100px; padding:10px 14px; border-radius:12px;
+  border:1.5px solid rgba(201,168,224,0.4); cursor:pointer;
+  font-size:0.85rem; text-align:center; transition:all .2s;
+  background:rgba(255,255,255,0.7); color:var(--muted);
+}
+.radio-option:hover { border-color:var(--lavender); color:var(--deep); }
+.radio-option input { display:none; }
+.radio-option.selected {
+  background: linear-gradient(135deg,rgba(123,94,167,0.1),rgba(201,168,224,0.2));
+  border-color:var(--deep); color:var(--deep); font-weight:600;
+}
+
+.scale-group { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; }
+.scale-btn {
+  width:42px; height:42px; border-radius:10px;
+  border:1.5px solid rgba(201,168,224,0.4);
+  background:rgba(255,255,255,0.7); cursor:pointer;
+  font-size:0.85rem; font-weight:600; color:var(--muted);
+  transition:all .15s; font-family:'DM Sans',sans-serif;
+}
+.scale-btn:hover { border-color:var(--lavender); }
+.scale-btn.selected { background:linear-gradient(135deg,var(--deep),var(--lavender)); color:#fff; border-color:transparent; }
+
+.char-wrap { display:flex; justify-content:space-between; margin-top:4px; }
+.char-counter { font-size:0.78rem; color:var(--muted); }
+.char-counter.warn { color:var(--warn); }
+
+.btn-nav {
+  display:flex; gap:12px; margin-top:24px;
+}
+.btn-next {
+  flex:1; padding:13px; border-radius:50px; border:none; cursor:pointer;
+  font-family:'DM Sans',sans-serif; font-weight:500; font-size:0.95rem;
+  background: linear-gradient(135deg,var(--deep),var(--lavender));
+  color:#fff; box-shadow:0 4px 20px rgba(123,94,167,0.35); transition:all .2s;
+}
+.btn-next:hover { transform:translateY(-2px); }
+.btn-prev {
+  padding:13px 24px; border-radius:50px;
+  border:1.5px solid var(--lavender); background:transparent;
+  color:var(--deep); font-family:'DM Sans',sans-serif; font-weight:500;
+  font-size:0.95rem; cursor:pointer; transition:all .2s;
+}
+.btn-prev:hover { background:var(--soft-bg); }
+
+.policy-box {
+  background:rgba(224,185,109,0.1); border:1px solid rgba(224,185,109,0.35);
+  border-radius:12px; padding:14px 18px; margin-bottom:16px;
+}
+.policy-box label {
+  display:flex; align-items:flex-start; gap:12px; cursor:pointer;
+  font-size:0.85rem; color:#5c4500; line-height:1.6;
+}
+.policy-box input[type=checkbox] {
+  margin-top:3px; width:16px; height:16px; flex-shrink:0; accent-color:var(--deep);
+}
+
+.success-msg {
+  display:none; text-align:center; padding:32px 24px;
+  background:#e8f9f2; border-radius:14px; border:1px solid rgba(109,190,153,0.4);
+}
+.success-msg .s-icon { font-size:3rem; margin-bottom:12px; }
+.success-msg h3 { color:#1e7a4e; font-family:'Cormorant Garamond',serif; font-size:1.8rem; font-weight:300; }
+.success-msg p { color:#2d7a56; font-size:0.9rem; margin-top:8px; }
+
+@media(max-width:560px) {
+  .form-row, .form-row-3 { grid-template-columns:1fr; }
+  .agendar-inner { max-width:100%; }
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="agendar-page">
+  <div class="agendar-inner">
+
+    <div class="agendar-header">
+      <div class="icon">📋</div>
+      <h1>Avaliação Emocional</h1>
+      <p>Suas respostas nos ajudam a oferecer o melhor cuidado para você.</p>
+    </div>
+
+    <div class="plano-info">
+      💜 Plano: <strong>{{ plano|upper }}</strong>
+      {% if plano == 'gratuito' %}
+        &nbsp;— Sessão única de <strong>50 minutos</strong>
+      {% endif %}
+    </div>
+
+    <!-- STEPS INDICATOR -->
+    <div class="steps-indicator">
+      <div class="step-tab active" id="tab1">1. Dados Pessoais</div>
+      <div class="step-tab" id="tab2">2. Saúde & Hábitos</div>
+      <div class="step-tab" id="tab3">3. Emocional</div>
+      <div class="step-tab" id="tab4">4. Finalização</div>
+    </div>
+
+    <div class="card" style="padding:32px 36px;">
+      <div id="formArea">
+
+        <!-- ══ STEP 1: DADOS PESSOAIS ══ -->
+        <div class="form-step active" id="step1">
+          <div class="section-label">📌 Dados Pessoais</div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nome Completo</label>
+              <div class="input-wrapper">
+                <span class="input-icon">👤</span>
+                <input type="text" id="nome_completo" placeholder="Seu nome completo" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Data de Nascimento</label>
+              <div class="input-wrapper">
+                <span class="input-icon">🎂</span>
+                <input type="date" id="data_nascimento">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>E-mail</label>
+              <div class="input-wrapper">
+                <span class="input-icon">✉️</span>
+                <input type="email" id="email" placeholder="seu@email.com" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>WhatsApp</label>
+              <div class="input-wrapper">
+                <span class="input-icon">📱</span>
+                <input type="tel" id="telefone" placeholder="(51) 9 9999-9999" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Profissão</label>
+              <div class="input-wrapper">
+                <span class="input-icon">💼</span>
+                <input type="text" id="profissao" placeholder="Sua profissão">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Escolaridade</label>
+              <div class="input-wrapper">
+                <span class="input-icon">🎓</span>
+                <select id="escolaridade">
+                  <option value="">Selecione</option>
+                  <option>Ensino Fundamental</option>
+                  <option>Ensino Médio</option>
+                  <option>Ensino Superior Incompleto</option>
+                  <option>Ensino Superior Completo</option>
+                  <option>Pós-graduação</option>
+                  <option>Mestrado/Doutorado</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Estado Civil</label>
+            <div class="radio-group" id="estado_civil">
+              <label class="radio-option" onclick="selectRadio(this,'estado_civil')">
+                <input type="radio" name="estado_civil" value="Solteiro(a)"> 💍 Solteiro(a)
+              </label>
+              <label class="radio-option" onclick="selectRadio(this,'estado_civil')">
+                <input type="radio" name="estado_civil" value="Casado(a)"> 💑 Casado(a)
+              </label>
+              <label class="radio-option" onclick="selectRadio(this,'estado_civil')">
+                <input type="radio" name="estado_civil" value="Divorciado(a)"> 📄 Divorciado(a)
+              </label>
+              <label class="radio-option" onclick="selectRadio(this,'estado_civil')">
+                <input type="radio" name="estado_civil" value="Viúvo(a)"> 🕊️ Viúvo(a)
+              </label>
+              <label class="radio-option" onclick="selectRadio(this,'estado_civil')">
+                <input type="radio" name="estado_civil" value="União estável"> 🏠 União estável
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Com quem reside?</label>
+            <div class="input-wrapper">
+              <span class="input-icon">🏡</span>
+              <input type="text" id="reside_com" placeholder="Ex: cônjuge e filhos, sozinho(a)...">
+            </div>
+          </div>
+
+          <div class="btn-nav">
+            <button class="btn-next" onclick="nextStep(1)">Próximo →</button>
+          </div>
+        </div>
+
+        <!-- ══ STEP 2: SAÚDE & HÁBITOS ══ -->
+        <div class="form-step" id="step2">
+          <div class="section-label">🏥 Histórico de Saúde</div>
+
+          <div class="form-group">
+            <label>Possui algum diagnóstico médico ou psicológico?</label>
+            <div class="radio-group" id="diagnostico">
+              <label class="radio-option" onclick="selectRadio(this,'diagnostico');toggleField('diagnostico_desc',false)">
+                <input type="radio" name="diagnostico" value="Não"> Não
+              </label>
+              <label class="radio-option" onclick="selectRadio(this,'diagnostico');toggleField('diagnostico_desc',true)">
+                <input type="radio" name="diagnostico" value="Sim"> Sim
+              </label>
+            </div>
+            <div id="diagnostico_desc" style="display:none; margin-top:10px;">
+              <div class="input-wrapper textarea-wrap">
+                <span class="input-icon">📝</span>
+                <textarea placeholder="Descreva os diagnósticos..." rows="2"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Faz uso de medicamentos?</label>
+            <div class="radio-group" id="medicamentos">
+              <label class="radio-option" onclick="selectRadio(this,'medicamentos');toggleField('med_desc',false)">
+                <input type="radio" name="medicamentos" value="Não"> Não
+              </label>
+              <label class="radio-option" onclick="selectRadio(this,'medicamentos');toggleField('med_desc',true)">
+                <input type="radio" name="medicamentos" value="Sim"> Sim
+              </label>
+            </div>
+            <div id="med_desc" style="display:none; margin-top:10px;">
+              <div class="input-wrapper">
+                <span class="input-icon">💊</span>
+                <input type="text" placeholder="Quais medicamentos?">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Já realizou acompanhamento psicológico antes?</label>
+            <div class="radio-group" id="psi_anterior">
+              <label class="radio-option" onclick="selectRadio(this,'psi_anterior')">
+                <input type="radio" name="psi_anterior" value="Não"> Não
+              </label>
+              <label class="radio-option" onclick="selectRadio(this,'psi_anterior')">
+                <input type="radio" name="psi_anterior" value="Sim"> Sim, e foi positivo
+              </label>
+              <label class="radio-option" onclick="selectRadio(this,'psi_anterior')">
+                <input type="radio" name="psi_anterior" value="Sim negativo"> Sim, mas não continuei
+              </label>
+            </div>
+          </div>
+
+          <div class="section-label">🌙 Hábitos de Vida</div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Como está seu sono?</label>
+              <div class="input-wrapper">
+                <span class="input-icon">😴</span>
+                <select id="sono">
+                  <option value="">Selecione</option>
+                  <option>Durmo bem</option>
+                  <option>Durmo pouco</option>
+                  <option>Durmo demais</option>
+                  <option>Tenho insônia</option>
+                  <option>Sono irregular</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Pratica atividade física?</label>
+              <div class="input-wrapper">
+                <span class="input-icon">🏃</span>
+                <select id="atividade_fisica">
+                  <option value="">Selecione</option>
+                  <option>Sim, regularmente</option>
+                  <option>Às vezes</option>
+                  <option>Raramente</option>
+                  <option>Não pratico</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Faz uso de substâncias? (álcool, tabaco, outras)</label>
+            <div class="radio-group" id="substancias">
+              <label class="radio-option" onclick="selectRadio(this,'substancias')">
+                <input type="radio" name="substancias" value="Não"> Não
+              </label>
+              <label class="radio-option" onclick="selectRadio(this,'substancias')">
+                <input type="radio" name="substancias" value="Álcool social"> Álcool social
+              </label>
+              <label class="radio-option" onclick="selectRadio(this,'substancias')">
+                <input type="radio" name="substancias" value="Tabaco"> Tabaco
+              </label>
+              <label class="radio-option" onclick="selectRadio(this,'substancias')">
+                <input type="radio" name="substancias" value="Outros"> Outros
+              </label>
+            </div>
+          </div>
+
+          <div class="btn-nav">
+            <button class="btn-prev" onclick="prevStep(2)">← Anterior</button>
+            <button class="btn-next" onclick="nextStep(2)">Próximo →</button>
+          </div>
+        </div>
+
+        <!-- ══ STEP 3: EMOCIONAL ══ -->
+        <div class="form-step" id="step3">
+          <div class="section-label">💜 Avaliação Emocional</div>
+
+          <div class="form-group">
+            <label>Qual o principal motivo que te trouxe até aqui?</label>
+            <div class="input-wrapper textarea-wrap">
+              <span class="input-icon">💬</span>
+              <textarea id="motivo_principal" maxlength="800" rows="4"
+                placeholder="Descreva com suas próprias palavras o que te motivou a buscar ajuda..."></textarea>
+            </div>
+            <div class="char-wrap">
+              <span class="char-counter" id="charCounter">0 / 800</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Como você descreveria seu estado emocional atual?</label>
+            <div class="radio-group" id="estado_emocional">
+              <label class="radio-option" onclick="selectRadio(this,'estado_emocional')">
+                <input type="radio" name="estado_emocional" value="Bem"> 😊 Bem
+              </label>
+              <label class="radio-option" onclick="selectRadio(this,'estado_emocional')">
+                <input type="radio" name="estado_emocional" value="Regular"> 😐 Regular
+              </label>
+              <label class="radio-option" onclick="selectRadio(this,'estado_emocional')">
+                <input type="radio" name="estado_emocional" value="Mal"> 😔 Mal
+              </label>
+              <label class="radio-option" onclick="selectRadio(this,'estado_emocional')">
+                <input type="radio" name="estado_emocional" value="Em crise"> 😰 Em crise
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Avalie sua qualidade de vida atual (1 = muito ruim, 10 = excelente)</label>
+            <div class="scale-group" id="qualidade_vida">
+              {% for i in range(1, 11) %}
+              <button type="button" class="scale-btn" data-val="{{ i }}" onclick="selectScale(this,'qualidade_vida')">{{ i }}</button>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Com que frequência sente ansiedade ou preocupação excessiva?</label>
+            <div class="radio-group" id="ansiedade_freq">
+              <label class="radio-option" onclick="selectRadio(this,'ansiedade_freq')">
+                <input type="radio" name="ansiedade_freq" value="Raramente"> Raramente
+              </label>
+              <label class="radio-option" onclick="selectRadio(this,'ansiedade_freq')">
+                <input type="radio" name="ansiedade_freq" value="Às vezes"> Às vezes
+              </label>
+              <label class="radio-option" onclick="selectRadio(this,'ansiedade_freq')">
+                <input type="radio" name="ansiedade_freq" value="Frequentemente"> Frequentemente
+              </label>
+              <label class="radio-option" onclick="selectRadio(this,'ansiedade_freq')">
+                <input type="radio" name="ansiedade_freq" value="Quase sempre"> Quase sempre
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>O que você espera alcançar com a terapia?</label>
+            <div class="input-wrapper textarea-wrap">
+              <span class="input-icon">🎯</span>
+              <textarea id="expectativa" rows="3"
+                placeholder="Ex: quero me sentir mais calmo(a), melhorar meus relacionamentos..."></textarea>
+            </div>
+          </div>
+
+          <div class="btn-nav">
+            <button class="btn-prev" onclick="prevStep(3)">← Anterior</button>
+            <button class="btn-next" onclick="nextStep(3)">Próximo →</button>
+          </div>
+        </div>
+
+        <!-- ══ STEP 4: FINALIZAÇÃO ══ -->
+        <div class="form-step" id="step4">
+          <div class="section-label">✅ Finalização</div>
+
+          <div class="form-group">
+            <label>Alguma informação adicional que queira compartilhar?</label>
+            <div class="input-wrapper textarea-wrap">
+              <span class="input-icon">📝</span>
+              <textarea id="info_adicional" rows="3"
+                placeholder="Fique à vontade para adicionar qualquer informação relevante..."></textarea>
+            </div>
+          </div>
+
+          <div style="background:rgba(109,190,153,0.1);border:1px solid rgba(109,190,153,0.35);border-radius:12px;padding:14px 18px;margin-bottom:16px;">
+            <p style="margin:0;font-size:0.86rem;color:#1e7a4e;line-height:1.6;">
+              📞 <strong>Após o envio entraremos em contato</strong> para confirmar o horário e demais detalhes. Atendimentos: <strong>17h às 22h</strong>.
+            </p>
+          </div>
+
+          <div class="policy-box">
+            <label>
+              <input type="checkbox" id="aceiteTermos">
+              <span>Li e concordo com os <a href="/termos" target="_blank" style="color:var(--deep);font-weight:600;">Termos de Consentimento</a> e autorizo o uso dos meus dados para fins de atendimento terapêutico.</span>
+            </label>
+          </div>
+
+          <div class="policy-box">
+            <label>
+              <input type="checkbox" id="aceitePolicy">
+              <span>⚠️ Li e concordo com a <strong>política de cancelamento</strong>: não são realizados reembolsos após marcação ou não comparecimento, conforme o Código do Consumidor.</span>
+            </label>
+          </div>
+
+          <div class="btn-nav">
+            <button class="btn-prev" onclick="prevStep(4)">← Anterior</button>
+            <button class="btn-next" onclick="enviarFicha()">💜 Enviar Avaliação</button>
+          </div>
+        </div>
+
+      </div><!-- /formArea -->
+
+      <div class="success-msg" id="successMsg">
+        <div class="s-icon">🦋</div>
+        <h3>Avaliação enviada com sucesso!</h3>
+        <p id="successDetail">O terapeuta entrará em contato em breve para confirmar seu atendimento.</p>
+        <a href="/dashboard" style="display:inline-block;margin-top:20px;padding:12px 28px;
+           background:linear-gradient(135deg,var(--deep),var(--lavender));color:#fff;
+           border-radius:50px;text-decoration:none;font-size:0.9rem;font-weight:500;">
+          Ver meu Dashboard →
+        </a>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:20px;font-size:0.88rem;color:var(--muted);">
+      Prefere falar diretamente?
+      <a href="https://wa.me/5551983221515" target="_blank" style="color:var(--deep);font-weight:500;">Fale pelo WhatsApp</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+let currentStep = 1;
+const totalSteps = 4;
+
+function selectRadio(el, group) {
+  document.querySelectorAll(`#${group} .radio-option`).forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function selectScale(btn, group) {
+  document.querySelectorAll(`#${group} .scale-btn`).forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function toggleField(id, show) {
+  document.getElementById(id).style.display = show ? 'block' : 'none';
+}
+
+function nextStep(from) {
+  if (from === 1) {
+    const nome = document.getElementById('nome_completo').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const tel = document.getElementById('telefone').value.trim();
+    if (!nome || !email || !tel) { alert('Preencha nome, e-mail e telefone.'); return; }
+  }
+  goToStep(from + 1);
+}
+
+function prevStep(from) { goToStep(from - 1); }
+
+function goToStep(n) {
+  document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.step-tab').forEach((t, i) => {
+    t.classList.remove('active','done');
+    if (i + 1 < n) t.classList.add('done');
+    if (i + 1 === n) t.classList.add('active');
+  });
+  document.getElementById(`step${n}`).classList.add('active');
+  currentStep = n;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Contador de caracteres
+const motivo = document.getElementById('motivo_principal');
+const counter = document.getElementById('charCounter');
+if (motivo) {
+  motivo.addEventListener('input', () => {
+    const len = motivo.value.length;
+    counter.textContent = `${len} / 800`;
+    counter.className = 'char-counter' + (len > 700 ? ' warn' : '');
+  });
+}
+
+function enviarFicha() {
+  if (!document.getElementById('aceiteTermos').checked) {
+    alert('⚠️ Você precisa aceitar os Termos de Consentimento.'); return;
+  }
+  if (!document.getElementById('aceitePolicy').checked) {
+    alert('⚠️ Você precisa aceitar a política de cancelamento.'); return;
+  }
+
+  const fd = new FormData();
+  fd.append('nome_completo', document.getElementById('nome_completo').value);
+  fd.append('email', document.getElementById('email').value);
+  fd.append('telefone', document.getElementById('telefone').value);
+  fd.append('horario_atendimento', '00:00');
+  fd.append('resumo_motivo', document.getElementById('motivo_principal').value || 'Avaliação emocional completa enviada.');
+
+  fetch('/api/enviar_ficha', { method: 'POST', body: fd })
+  .then(r => r.json())
+  .then(d => {
+    if (d.status === 'sucesso') {
+      document.getElementById('formArea').style.display = 'none';
+      document.getElementById('successMsg').style.display = 'block';
+    } else { alert('Erro: ' + d.msg); }
+  })
+  .catch(() => alert('Erro de conexão. Tente novamente.'));
+}
+</script>
+{% endblock %}

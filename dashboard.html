@@ -1,0 +1,338 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – SOS Emocional{% endblock %}
+{% block extra_css %}
+<style>
+.dash-page { padding:90px 24px 80px; max-width:860px; margin:0 auto; }
+
+/* HEADER */
+.dash-header {
+  display:flex; align-items:center; justify-content:space-between;
+  flex-wrap:wrap; gap:16px; margin-bottom:40px;
+}
+.dash-welcome .greeting {
+  font-family:'Cormorant Garamond',serif;
+  font-size:2rem; font-weight:300; margin-bottom:4px;
+}
+.dash-welcome .greeting em { font-style:italic; color:var(--deep); }
+.dash-welcome p { color:var(--muted); font-size:0.88rem; }
+.plano-chip {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:6px 16px; border-radius:20px;
+  background: linear-gradient(135deg,var(--deep),var(--lavender));
+  color:#fff; font-size:0.78rem; font-weight:700;
+  text-transform:uppercase; letter-spacing:.06em;
+}
+
+/* CONTACT BANNER */
+.contact-banner {
+  background: linear-gradient(135deg,rgba(37,211,102,0.1),rgba(37,211,102,0.05));
+  border:1px solid rgba(37,211,102,0.25); border-radius:16px;
+  padding:16px 22px; margin-bottom:32px;
+  display:flex; align-items:center; justify-content:space-between;
+  flex-wrap:wrap; gap:12px;
+}
+.contact-banner .info { font-size:0.88rem; color:var(--text); }
+.contact-banner .info p { margin:0; }
+.contact-banner .info small { color:var(--muted); }
+
+/* ACTION BUTTONS */
+.dash-actions { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:36px; }
+.dash-actions a {
+  flex:1; min-width:140px; padding:13px 20px;
+  border-radius:14px; text-decoration:none; text-align:center;
+  font-size:0.9rem; font-weight:500; transition:all .2s;
+  display:flex; align-items:center; justify-content:center; gap:6px;
+}
+.dash-actions .btn-nova {
+  background: linear-gradient(135deg,var(--deep),var(--lavender));
+  color:#fff; box-shadow:0 4px 18px rgba(123,94,167,0.3);
+}
+.dash-actions .btn-nova:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(123,94,167,0.4); }
+.dash-actions .btn-planos {
+  background:var(--card-bg); color:var(--deep);
+  border:1.5px solid var(--lavender);
+}
+.dash-actions .btn-planos:hover { background:var(--soft-bg); }
+.dash-actions .btn-sair {
+  background:var(--card-bg); color:var(--muted);
+  border:1.5px solid rgba(201,168,224,0.3);
+}
+.dash-actions .btn-sair:hover { color:var(--danger); border-color:var(--danger); }
+
+/* SECTION TITLE */
+.section-title {
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.6rem; font-weight:300; color:var(--text);
+  padding-bottom:10px; border-bottom:1px solid rgba(201,168,224,0.3);
+  margin-bottom:20px;
+}
+
+/* FICHA CARDS */
+.ficha-card {
+  background:var(--card-bg); backdrop-filter:blur(12px);
+  border:1px solid rgba(201,168,224,0.3); border-radius:16px;
+  padding:20px 24px; margin-bottom:14px;
+  transition:transform .2s, box-shadow .2s;
+  border-left:4px solid transparent;
+}
+.ficha-card:hover { transform:translateX(4px); box-shadow:0 8px 28px rgba(123,94,167,0.1); }
+.ficha-card.alta  { border-left-color:#e07b7b; }
+.ficha-card.media { border-left-color:#e0b96d; }
+.ficha-card.baixa { border-left-color:#6dbe99; }
+.ficha-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.ficha-name { font-weight:600; font-size:0.95rem; margin-bottom:4px; }
+.ficha-meta { font-size:0.8rem; color:var(--muted); line-height:1.6; }
+.ficha-badges { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+.btn-feedback {
+  margin-top:12px; padding:6px 16px; border-radius:20px;
+  border:1.5px solid var(--lavender); background:transparent;
+  color:var(--deep); font-size:0.8rem; font-weight:500; cursor:pointer;
+  transition:background .2s; font-family:'DM Sans',sans-serif;
+}
+.btn-feedback:hover { background:var(--soft-bg); }
+
+/* EMPTY STATE */
+.empty-state {
+  text-align:center; padding:48px 24px;
+  color:var(--muted); border:1.5px dashed rgba(201,168,224,0.4);
+  border-radius:16px;
+}
+.empty-state .e-icon { font-size:2.8rem; margin-bottom:12px; }
+.empty-state a {
+  display:inline-block; margin-top:16px; padding:10px 24px;
+  background: linear-gradient(135deg,var(--deep),var(--lavender));
+  color:#fff; border-radius:50px; text-decoration:none; font-size:0.88rem;
+  font-weight:500;
+}
+
+/* FEEDBACK CARDS */
+.fb-card {
+  background:var(--card-bg); border:1px solid rgba(201,168,224,0.3);
+  border-radius:14px; padding:16px 20px; margin-bottom:12px;
+}
+.fb-stars { color:#f4c430; font-size:1.1rem; margin-bottom:6px; }
+.fb-comment { color:var(--muted); font-size:0.88rem; line-height:1.6; font-style:italic; }
+.fb-meta { font-size:0.78rem; color:var(--muted); margin-top:6px; }
+
+/* MODAL */
+.modal-overlay {
+  display:none; position:fixed; inset:0; z-index:300;
+  background:rgba(45,32,64,0.55); backdrop-filter:blur(8px);
+  align-items:center; justify-content:center;
+}
+.modal-overlay.open { display:flex; }
+.modal-box {
+  background:#fff; border-radius:22px; padding:36px 40px;
+  max-width:460px; width:90%;
+  box-shadow:0 28px 70px rgba(45,32,64,0.25);
+  animation:modalIn .3s ease; position:relative;
+}
+@keyframes modalIn { from { transform:scale(0.9); opacity:0; } to { transform:scale(1); opacity:1; } }
+.modal-box h3 {
+  font-family:'Cormorant Garamond',serif; font-size:1.8rem;
+  font-weight:300; margin-bottom:6px;
+}
+.modal-box .modal-sub { color:var(--muted); font-size:0.88rem; margin-bottom:22px; font-weight:500; }
+.modal-close {
+  position:absolute; top:14px; right:18px;
+  background:none; border:none; font-size:1.3rem;
+  cursor:pointer; color:var(--muted); transition:color .2s;
+}
+.modal-close:hover { color:var(--danger); }
+.stars-row { display:flex; gap:8px; margin-bottom:18px; }
+.star-btn {
+  font-size:2rem; cursor:pointer; transition:transform .15s;
+  opacity:.35; filter:grayscale(1); background:none; border:none; padding:0;
+}
+.star-btn.active { opacity:1; filter:none; transform:scale(1.1); }
+.btn-send-fb {
+  width:100%; padding:13px; border-radius:50px; border:none;
+  background: linear-gradient(135deg,var(--deep),var(--lavender));
+  color:#fff; font-family:'DM Sans',sans-serif; font-weight:500;
+  font-size:0.95rem; cursor:pointer; margin-top:8px;
+  box-shadow:0 4px 18px rgba(123,94,167,0.3); transition:all .2s;
+}
+.btn-send-fb:hover { transform:translateY(-2px); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="dash-page">
+
+  <!-- HEADER -->
+  <div class="dash-header">
+    <div class="dash-welcome">
+      <div class="greeting">Olá, <em>{{ nome }}</em> 🦋</div>
+      <p>Bem-vindo(a) ao seu espaço de cuidado</p>
+    </div>
+    <span class="plano-chip">✦ Plano {{ plano }}</span>
+  </div>
+
+  <!-- CONTACT BANNER -->
+  <div class="contact-banner">
+    <div class="info">
+      <p><strong>📞 Contato do Terapeuta — Leonardo Santos</strong></p>
+      <small>Atendimento: Segunda a Sexta, das 17h às 22h</small>
+    </div>
+    <a href="https://wa.me/5551983221515" target="_blank"
+       style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;
+              background:#25d366;color:#fff;border-radius:50px;text-decoration:none;
+              font-size:0.88rem;font-weight:500;white-space:nowrap;
+              box-shadow:0 4px 14px rgba(37,211,102,0.35);">
+      💬 (51) 98322-1515
+    </a>
+  </div>
+
+  {% if plano == 'gratuito' %}
+  <div style="background:rgba(224,123,123,0.08);border:1px solid rgba(224,123,123,0.3);
+              border-radius:12px;padding:10px 16px;margin-bottom:24px;font-size:0.85rem;color:#8b3a3a;">
+    ⏱️ Plano gratuito: duração máxima de <strong>50 minutos</strong> por sessão.
+    <a href="/planos" style="color:var(--deep);font-weight:600;margin-left:6px;">Fazer upgrade →</a>
+  </div>
+  {% endif %}
+
+  <!-- ACTIONS -->
+  <div class="dash-actions">
+    <a href="/ficha_consulta" class="btn-nova">📋 Nova Ficha</a>
+    <a href="/planos" class="btn-planos">⭐ Ver Planos</a>
+    <a href="/logout" class="btn-sair">← Sair</a>
+  </div>
+
+  <!-- FICHAS -->
+  <h2 class="section-title">Suas Fichas de Atendimento</h2>
+  {% if fichas %}
+    {% for ficha in fichas %}
+    <div class="ficha-card {{ ficha[2].lower() }}">
+      <div class="ficha-top">
+        <div>
+          <div class="ficha-name">{{ ficha[1] }}</div>
+          <div class="ficha-meta">
+            📅 {{ ficha[3] }} &nbsp;|&nbsp; ⏱️ {{ ficha[5] }} min
+          </div>
+        </div>
+        <div class="ficha-badges">
+          {% if ficha[2] == 'ALTA' %}
+            <span class="badge badge-alta">🔴 ALTA</span>
+          {% elif ficha[2] == 'MEDIA' %}
+            <span class="badge badge-media">🟡 MÉDIA</span>
+          {% else %}
+            <span class="badge badge-baixa">🟢 BAIXA</span>
+          {% endif %}
+          {% if ficha[4] == 'concluido' %}
+            <span class="badge badge-concluido">✅ Concluído</span>
+          {% elif ficha[4] == 'em_atendimento' %}
+            <span class="badge" style="background:#e8f0ff;color:#3a5ea7;">💼 Em atendimento</span>
+          {% else %}
+            <span class="badge badge-pendente">⏳ Pendente</span>
+          {% endif %}
+        </div>
+      </div>
+      {% if ficha[4] == 'concluido' %}
+        <button class="btn-feedback"
+          data-ficha-id="{{ ficha[0] }}"
+          data-ficha-nome="{{ ficha[1] }}"
+          onclick="abrirFeedback(this.dataset.fichaId, this.dataset.fichaNome)">
+          ⭐ Dar Feedback
+        </button>
+      {% endif %}
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">
+      <div class="e-icon">💜</div>
+      <p>Nenhuma ficha enviada ainda.</p>
+      <a href="/ficha_consulta">Agendar Primeira Sessão →</a>
+    </div>
+  {% endif %}
+
+  <!-- FEEDBACKS -->
+  <h2 class="section-title" style="margin-top:48px;">Seus Feedbacks</h2>
+  {% if feedbacks %}
+    {% for fb in feedbacks %}
+    <div class="fb-card">
+      <div class="fb-stars">{% for i in range(fb[1]) %}⭐{% endfor %}
+        <span style="color:var(--muted);font-size:0.78rem;margin-left:4px;">({{ fb[1] }}/5)</span>
+      </div>
+      {% if fb[2] %}<div class="fb-comment">"{{ fb[2] }}"</div>{% endif %}
+      <div class="fb-meta">{{ fb[4] }} — {{ fb[3] }}</div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">
+      <div class="e-icon">⭐</div>
+      <p>Feedbacks aparecem após sessões concluídas.</p>
+    </div>
+  {% endif %}
+
+</div>
+
+<!-- FEEDBACK MODAL -->
+<div class="modal-overlay" id="feedbackModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="fecharFeedback()">✕</button>
+    <h3>Dar Feedback 🦋</h3>
+    <div class="modal-sub" id="modalSub">Como foi sua sessão?</div>
+
+    <div class="stars-row" id="starsRow">
+      <button class="star-btn active" data-v="1">⭐</button>
+      <button class="star-btn active" data-v="2">⭐</button>
+      <button class="star-btn active" data-v="3">⭐</button>
+      <button class="star-btn active" data-v="4">⭐</button>
+      <button class="star-btn active" data-v="5">⭐</button>
+    </div>
+
+    <div class="form-group">
+      <label>Comentário (opcional)</label>
+      <textarea id="fbComentario" rows="3"
+        placeholder="Como foi a experiência? Alguma sugestão?"></textarea>
+    </div>
+
+    <button class="btn-send-fb" onclick="enviarFeedback()">Enviar Feedback 💜</button>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+let fichaIdAtual = null;
+let notaAtual = 5;
+
+function abrirFeedback(id, nome) {
+  fichaIdAtual = id;
+  document.getElementById('modalSub').textContent = `Sessão com: ${nome}`;
+  document.getElementById('feedbackModal').classList.add('open');
+}
+function fecharFeedback() {
+  document.getElementById('feedbackModal').classList.remove('open');
+  fichaIdAtual = null;
+}
+document.getElementById('feedbackModal').addEventListener('click', e => {
+  if (e.target === document.getElementById('feedbackModal')) fecharFeedback();
+});
+
+document.querySelectorAll('.star-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    notaAtual = parseInt(btn.dataset.v);
+    document.querySelectorAll('.star-btn').forEach((s, i) => {
+      s.classList.toggle('active', i < notaAtual);
+    });
+  });
+});
+
+function enviarFeedback() {
+  if (!fichaIdAtual) return;
+  const comentario = document.getElementById('fbComentario').value;
+  fetch('/api/enviar_feedback', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ficha_id: fichaIdAtual, avaliacao: notaAtual, comentario })
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (d.status === 'sucesso') {
+      fecharFeedback();
+      alert('✅ Feedback enviado! Obrigado por contribuir.');
+      window.location.reload();
+    } else { alert('Erro: ' + d.msg); }
+  });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Login – SOS Emocional{% endblock %}
+{% block extra_css %}
+<style>
+.auth-page {
+  min-height:100vh; display:flex; align-items:center; justify-content:center;
+  padding:90px 24px 60px; position:relative; overflow:hidden;
+}
+.auth-page::before {
+  content:''; position:absolute; inset:0;
+  background: radial-gradient(ellipse 70% 50% at 30% 60%, rgba(201,168,224,0.3) 0%, transparent 70%),
+              radial-gradient(ellipse 50% 40% at 80% 20%, rgba(183,148,212,0.2) 0%, transparent 60%);
+  pointer-events:none;
+}
+.auth-card { max-width:440px; width:100%; position:relative; z-index:2; }
+
+.auth-logo { text-align:center; margin-bottom:32px; }
+.auth-logo .icon {
+  width:80px; height:80px; margin:0 auto 16px;
+  background: linear-gradient(135deg,#b794d4,#7b5ea7);
+  border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-size:2.2rem; box-shadow:0 12px 40px rgba(123,94,167,0.35);
+  animation:pulse 3s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100% { box-shadow:0 12px 40px rgba(123,94,167,0.35); }
+  50%      { box-shadow:0 12px 55px rgba(123,94,167,0.55); }
+}
+.auth-logo h2 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:2rem; font-weight:300; color:var(--text); margin-bottom:6px;
+}
+.auth-logo p { color:var(--muted); font-size:0.9rem; }
+
+.auth-card .card { padding:36px 40px; }
+
+.input-wrapper { position:relative; }
+.input-wrapper .input-icon {
+  position:absolute; left:14px; top:50%; transform:translateY(-50%);
+  font-size:1rem; pointer-events:none;
+}
+.input-wrapper input {
+  padding-left:42px !important;
+}
+
+.btn-login {
+  width:100%; padding:14px; font-size:1rem;
+  justify-content:center; margin-top:8px;
+  background: linear-gradient(135deg,var(--deep),var(--lavender));
+  color:#fff; border-radius:50px; border:none; cursor:pointer;
+  font-family:'DM Sans',sans-serif; font-weight:500;
+  box-shadow:0 4px 20px rgba(123,94,167,0.35);
+  transition:all .25s; display:flex; align-items:center; gap:8px;
+}
+.btn-login:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(123,94,167,0.45); }
+
+.auth-divider {
+  text-align:center; margin:20px 0; position:relative; color:var(--muted); font-size:0.82rem;
+}
+.auth-divider::before, .auth-divider::after {
+  content:''; position:absolute; top:50%; width:38%; height:1px;
+  background:rgba(201,168,224,0.4);
+}
+.auth-divider::before { left:0; }
+.auth-divider::after  { right:0; }
+
+.auth-footer {
+  text-align:center; margin-top:22px;
+  color:var(--muted); font-size:0.9rem;
+}
+.auth-footer a { color:var(--deep); text-decoration:none; font-weight:600; }
+.auth-footer a:hover { text-decoration:underline; }
+
+.alert-error {
+  background:#fdeaea; color:#7a2d2d;
+  border:1px solid rgba(224,123,123,0.4);
+  border-left:4px solid var(--danger);
+  border-radius:10px; padding:10px 14px;
+  font-size:0.875rem; margin-bottom:20px;
+}
+
+.floating-butterfly {
+  position:absolute; font-size:1.8rem; opacity:0.15;
+  animation:floatBt 7s ease-in-out infinite; pointer-events:none;
+}
+.floating-butterfly:nth-child(1) { top:15%; left:5%;  animation-delay:0s; }
+.floating-butterfly:nth-child(2) { top:70%; right:6%; animation-delay:2.5s; font-size:1.3rem; }
+.floating-butterfly:nth-child(3) { top:40%; right:3%; animation-delay:4s; font-size:2.2rem; }
+@keyframes floatBt {
+  0%,100% { transform:translateY(0) rotate(-8deg); }
+  50%      { transform:translateY(-18px) rotate(8deg); }
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <span class="floating-butterfly">🦋</span>
+  <span class="floating-butterfly">🦋</span>
+  <span class="floating-butterfly">🦋</span>
+
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="icon">🦋</div>
+      <h2>Bem-vindo de volta</h2>
+      <p>Acesse sua conta SOS Emocional</p>
+    </div>
+
+    <div class="card">
+      {% if erro %}
+        <div class="alert-error">⚠️ {{ erro }}</div>
+      {% endif %}
+
+      <form method="POST" action="/login">
+        <div class="form-group">
+          <label>E-mail</label>
+          <div class="input-wrapper">
+            <span class="input-icon">✉️</span>
+            <input type="email" name="email" required placeholder="seu@email.com" autocomplete="email">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Senha</label>
+          <div class="input-wrapper">
+            <span class="input-icon">🔒</span>
+            <input type="password" name="senha" required placeholder="••••••••" autocomplete="current-password">
+          </div>
+        </div>
+
+        <button type="submit" class="btn-login">
+          Entrar &nbsp;→
+        </button>
+      </form>
+
+      <div class="auth-divider">ou</div>
+
+      <a href="https://wa.me/5551983221515" target="_blank"
+         style="display:flex;align-items:center;justify-content:center;gap:8px;
+                padding:12px;border-radius:50px;border:1.5px solid rgba(37,211,102,0.5);
+                color:#1a7a3c;font-size:0.9rem;font-weight:500;text-decoration:none;
+                transition:background .2s;"
+         onmouseover="this.style.background='rgba(37,211,102,0.08)'"
+         onmouseout="this.style.background='transparent'">
+        💬 Fale diretamente pelo WhatsApp
+      </a>
+    </div>
+
+    <div class="auth-footer">
+      Não tem conta? <a href="/signup">Criar conta grátis</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

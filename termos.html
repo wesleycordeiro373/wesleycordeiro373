@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Termos de Consentimento – SOS Emocional{% endblock %}
+{% block extra_css %}
+<style>
+.terms-page { padding:100px 24px 80px; max-width:780px; margin:0 auto; }
+.terms-header { text-align:center; margin-bottom:48px; }
+.terms-header h1 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:2.6rem; font-weight:300; margin-bottom:10px;
+}
+.terms-header p { color:var(--muted); }
+.terms-body { line-height:1.9; color:var(--text); }
+.terms-body h2 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.5rem; font-weight:400; color:var(--deep);
+  margin:32px 0 12px; padding-bottom:8px;
+  border-bottom:1px solid rgba(201,168,224,0.3);
+}
+.terms-body p { margin-bottom:14px; font-size:0.95rem; color:var(--muted); }
+.terms-body ul { margin:0 0 16px 20px; }
+.terms-body ul li { font-size:0.95rem; color:var(--muted); margin-bottom:6px; }
+.terms-body strong { color:var(--text); }
+.update-date {
+  text-align:center; font-size:0.82rem; color:var(--muted);
+  margin-top:48px; padding-top:20px;
+  border-top:1px solid rgba(201,168,224,0.2);
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="terms-page">
+  <div class="terms-header">
+    <div style="font-size:2.5rem;margin-bottom:14px;">📄</div>
+    <h1>Termos de Consentimento</h1>
+    <p>Leia com atenção antes de iniciar seu atendimento.</p>
+  </div>
+
+  <div class="card">
+    <div class="terms-body">
+
+      <h2>1. Sobre o Atendimento</h2>
+      <p>O SOS Emocional oferece atendimento terapêutico realizado por profissionais qualificados, com especialidade em <strong>Terapia de Reprocessamento Generativo (TRG)</strong>. O atendimento ocorre de forma online ou presencial, conforme acordado entre as partes.</p>
+      <p>Ao preencher a ficha de avaliação emocional, você está solicitando um atendimento e não garantindo uma vaga imediata. Nossa equipe entrará em contato para confirmação de horário e disponibilidade.</p>
+
+      <h2>2. Confidencialidade e Sigilo</h2>
+      <p>Todas as informações compartilhadas durante o processo terapêutico são estritamente confidenciais, em conformidade com o <strong>Código de Ética Profissional</strong>. O sigilo poderá ser quebrado apenas nas seguintes situações previstas em lei:</p>
+      <ul>
+        <li>Risco iminente de vida para o paciente ou terceiros</li>
+        <li>Determinação judicial</li>
+        <li>Doenças de notificação compulsória</li>
+      </ul>
+
+      <h2>3. Uso dos Dados Pessoais (LGPD)</h2>
+      <p>Em conformidade com a <strong>Lei Geral de Proteção de Dados (Lei nº 13.709/2018)</strong>, seus dados pessoais serão utilizados exclusivamente para:</p>
+      <ul>
+        <li>Organização e gestão dos atendimentos terapêuticos</li>
+        <li>Comunicação sobre agendamentos e confirmações</li>
+        <li>Envio de orientações relacionadas ao seu tratamento</li>
+      </ul>
+      <p>Seus dados <strong>não serão compartilhados</strong> com terceiros sem seu consentimento expresso, salvo nas hipóteses legais previstas.</p>
+
+      <h2>4. Política de Cancelamento e Reembolso</h2>
+      <p><strong>Não realizamos reembolsos</strong> após a confirmação do agendamento, em casos de:</p>
+      <ul>
+        <li>Desistência após marcação confirmada</li>
+        <li>Não comparecimento sem aviso prévio</li>
+        <li>Atraso superior a 15 minutos sem comunicação prévia</li>
+      </ul>
+      <p>Em casos de reagendamento, solicitamos aviso com pelo menos <strong>24 horas de antecedência</strong>. Situações excepcionais serão analisadas individualmente.</p>
+
+      <h2>5. Limites da Terapia</h2>
+      <p>A terapia é um processo de autoconhecimento e suporte emocional. <strong>Não substitui</strong> acompanhamento médico, psiquiátrico ou tratamento para condições clínicas graves. Em situações de urgência ou crise severa, procure imediatamente:</p>
+      <ul>
+        <li>📞 <strong>CVV</strong> (Centro de Valorização da Vida): 188 (24h, gratuito)</li>
+        <li>📞 <strong>SAMU</strong>: 192</li>
+        <li>📞 <strong>UPA/Pronto-Socorro</strong> mais próximo</li>
+      </ul>
+
+      <h2>6. Compromisso do Paciente</h2>
+      <p>Para que o processo terapêutico seja efetivo, esperamos que o paciente:</p>
+      <ul>
+        <li>Compareça pontualmente às sessões agendadas</li>
+        <li>Comunique com antecedência eventuais cancelamentos</li>
+        <li>Mantenha abertura e honestidade durante as sessões</li>
+        <li>Respeite os limites éticos e profissionais do terapeuta</li>
+      </ul>
+
+      <h2>7. Contato e Dúvidas</h2> 
+      <p>Para esclarecimentos sobre estes termos ou sobre o atendimento, entre em contato:</p>
+      <ul>
+        <li>📱 WhatsApp: <strong>(51) 98322-1515</strong></li>
+        <li>✉️ E-mail: <strong>leomardosantos34@gmail.com</strong></li>
+        <li>⏰ Horário de atendimento: Segunda a Sexta, das 17h às 22h</li>
+      </ul>
+
+      <h2>8. Consentimento</h2>
+      <p>Ao marcar a opção de aceite na ficha de avaliação, você declara que:</p>
+      <ul>
+        <li>Leu e compreendeu todos os termos acima</li>
+        <li>Concorda com a política de confidencialidade e uso de dados</li>
+        <li>Está ciente da política de cancelamento e reembolso</li>
+        <li>Autoriza o uso dos seus dados para fins de atendimento terapêutico</li>
+      </ul>
+    </div>
+
+    <div class="update-date">
+      Última atualização: Julho de 2025 · SOS Emocional
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:24px;">
+    <a href="/ficha_consulta" class="btn btn-primary">← Voltar à Avaliação</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+{% block title %}SOS Emocional – Cuidado que transforma{% endblock %}
+{% block extra_css %}
+<style>
+/* HERO */
+.hero {
+  min-height:100vh; display:flex; align-items:center; justify-content:center;
+  text-align:center; padding:100px 24px 60px; position:relative; overflow:hidden;
+}
+.hero::before {
+  content:''; position:absolute; inset:0;
+  background: radial-gradient(ellipse 80% 60% at 50% 40%,rgba(201,168,224,0.35) 0%,transparent 70%);
+  pointer-events:none;
+}
+.butterflies { position:absolute; width:100%; height:100%; top:0; left:0; pointer-events:none; }
+.butterfly { position:absolute; font-size:2rem; animation:float 6s ease-in-out infinite; opacity:0.6; }
+.butterfly:nth-child(1) { top:15%; left:8%;  animation-delay:0s;   font-size:2.4rem; }
+.butterfly:nth-child(2) { top:20%; right:10%; animation-delay:1.5s; font-size:1.8rem; }
+.butterfly:nth-child(3) { top:60%; left:5%;  animation-delay:3s;   font-size:1.4rem; }
+.butterfly:nth-child(4) { top:70%; right:8%; animation-delay:2s;   font-size:2rem;   }
+.butterfly:nth-child(5) { top:40%; left:2%;  animation-delay:4s;   font-size:1.2rem; }
+@keyframes float { 0%,100%{transform:translateY(0) rotate(-5deg);} 50%{transform:translateY(-20px) rotate(5deg);} }
+.hero-inner { position:relative; z-index:2; max-width:700px; }
+.hero-badge {
+  display:inline-block; padding:6px 18px;
+  background:rgba(201,168,224,0.3); border:1px solid rgba(201,168,224,0.5);
+  border-radius:30px; font-size:0.82rem; color:var(--deep);
+  font-weight:500; letter-spacing:.06em; text-transform:uppercase; margin-bottom:24px;
+}
+.hero h1 { font-family:'Cormorant Garamond',serif; font-size:clamp(3rem,7vw,5.5rem); line-height:1.05; font-weight:300; color:var(--text); margin-bottom:20px; }
+.hero h1 em { font-style:italic; color:var(--deep); }
+.hero p { font-size:1.1rem; color:var(--muted); line-height:1.7; margin-bottom:36px; font-weight:300; }
+.hero-actions { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+.hero-phone { display:inline-flex; align-items:center; gap:8px; margin-top:28px; color:var(--muted); font-size:0.9rem; text-decoration:none; transition:color .2s; }
+.hero-phone:hover { color:var(--deep); }
+
+/* ABOUT */
+.about { padding:80px 0; }
+.about-grid { display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; }
+.about-logo { width:280px; height:280px; background:linear-gradient(135deg,#b794d4,#7b5ea7); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:7rem; margin:0 auto; box-shadow:0 20px 60px rgba(123,94,167,0.3); animation:pulse 4s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{box-shadow:0 20px 60px rgba(123,94,167,0.3);} 50%{box-shadow:0 20px 80px rgba(123,94,167,0.5);} }
+.about h2 { font-family:'Cormorant Garamond',serif; font-size:2.6rem; font-weight:300; margin-bottom:20px; }
+.about p { color:var(--muted); line-height:1.8; margin-bottom:16px; }
+.trg-badge {
+  display:inline-flex; align-items:center; gap:8px;
+  background:linear-gradient(135deg,rgba(123,94,167,0.1),rgba(201,168,224,0.2));
+  border:1px solid rgba(201,168,224,0.5); border-radius:12px;
+  padding:10px 18px; margin:12px 0; font-size:0.9rem; color:var(--deep);
+}
+.trg-badge strong { font-weight:700; }
+
+/* ESPECIALIDADES */
+.espec { padding:70px 0; text-align:center; }
+.espec h2 { font-family:'Cormorant Garamond',serif; font-size:2.4rem; font-weight:300; margin-bottom:10px; }
+.espec .sub { color:var(--muted); margin-bottom:44px; }
+.espec-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:18px; }
+.espec-item { background:var(--card-bg); border:1px solid rgba(201,168,224,0.3); border-radius:16px; padding:24px 16px; transition:transform .3s; }
+.espec-item:hover { transform:translateY(-5px); }
+.espec-item .e-icon { font-size:2rem; margin-bottom:10px; }
+.espec-item h4 { font-family:'Cormorant Garamond',serif; font-size:1.1rem; margin-bottom:6px; }
+.espec-item p { color:var(--muted); font-size:0.82rem; line-height:1.5; }
+
+/* HOW IT WORKS */
+.how { padding:80px 0; text-align:center; }
+.how h2 { font-family:'Cormorant Garamond',serif; font-size:2.4rem; font-weight:300; margin-bottom:48px; }
+.steps { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; }
+.step { padding:36px 28px; background:var(--card-bg); backdrop-filter:blur(12px); border:1px solid rgba(201,168,224,0.3); border-radius:var(--radius); transition:transform .3s,box-shadow .3s; }
+.step:hover { transform:translateY(-6px); box-shadow:0 16px 40px rgba(123,94,167,0.15); }
+.step-icon { font-size:2.5rem; margin-bottom:16px; }
+.step h3 { font-family:'Cormorant Garamond',serif; font-size:1.4rem; margin-bottom:10px; }
+.step p  { color:var(--muted); font-size:0.9rem; line-height:1.6; }
+
+/* INDICAÇÃO */
+.indicacao { padding:80px 0; }
+.indicacao-card {
+  background:linear-gradient(135deg,rgba(123,94,167,0.08),rgba(201,168,224,0.15));
+  border:1.5px solid rgba(201,168,224,0.4); border-radius:24px;
+  padding:48px 40px; text-align:center;
+}
+.indicacao-card h2 { font-family:'Cormorant Garamond',serif; font-size:2.4rem; font-weight:300; margin-bottom:14px; }
+.indicacao-card p { color:var(--muted); max-width:560px; margin:0 auto 28px; line-height:1.7; }
+.indicacao-benefits { display:flex; gap:20px; justify-content:center; flex-wrap:wrap; margin-bottom:32px; }
+.ind-benefit {
+  background:var(--card-bg); border:1px solid rgba(201,168,224,0.3); border-radius:14px;
+  padding:18px 24px; text-align:center; min-width:180px;
+}
+.ind-benefit .i-icon { font-size:1.8rem; margin-bottom:8px; }
+.ind-benefit h4 { font-size:0.95rem; color:var(--deep); font-weight:600; margin-bottom:4px; }
+.ind-benefit p { font-size:0.82rem; color:var(--muted); margin:0; }
+
+/* TERAPEUTAS */
+.terapeutas { padding:80px 0; }
+.terapeutas-card {
+  background:linear-gradient(135deg,rgba(45,32,64,0.04),rgba(123,94,167,0.08));
+  border:1px solid rgba(201,168,224,0.3); border-radius:24px;
+  padding:48px 40px; display:flex; align-items:center; gap:40px; flex-wrap:wrap;
+}
+.terapeutas-icon { font-size:5rem; flex-shrink:0; }
+.terapeutas-text h2 { font-family:'Cormorant Garamond',serif; font-size:2.2rem; font-weight:300; margin-bottom:14px; }
+.terapeutas-text p { color:var(--muted); line-height:1.8; margin-bottom:20px; }
+
+/* POLÍTICA */
+.policy-note {
+  background:rgba(224,185,109,0.1); border:1px solid rgba(224,185,109,0.4);
+  border-radius:12px; padding:14px 18px; font-size:0.85rem; color:#7a5c00;
+  margin-top:20px; line-height:1.6;
+}
+
+/* CTA */
+.cta { padding:80px 24px; text-align:center; background:linear-gradient(135deg,rgba(183,148,212,0.2),rgba(201,168,224,0.1)); border-radius:28px; margin:0 24px 60px; }
+.cta h2 { font-family:'Cormorant Garamond',serif; font-size:2.8rem; font-weight:300; margin-bottom:16px; }
+.cta p { color:var(--muted); margin-bottom:32px; font-size:1.05rem; }
+
+@media(max-width:768px) {
+  .about-grid,.terapeutas-card { flex-direction:column; grid-template-columns:1fr; }
+  .steps,.espec-grid { grid-template-columns:1fr; }
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="butterflies">
+    <span class="butterfly">🦋</span><span class="butterfly">🦋</span>
+    <span class="butterfly">🦋</span><span class="butterfly">🦋</span><span class="butterfly">🦋</span>
+  </div>
+  <div class="hero-inner">
+    <div class="hero-badge">Terapia TRG · Online &amp; Presencial</div>
+    <h1>Você não precisa<br>carregar tudo <em>sozinho</em></h1>
+    <p>O SOS Emocional é um espaço seguro de acolhimento e cuidado.<br>Especialistas em TRG prontos para te apoiar.</p>
+    <div class="hero-actions">
+      {% if session.user_id %}
+        <a href="{{ url_for('ficha_consulta') }}" class="btn btn-primary">🦋 Agendar Sessão</a>
+        <a href="{{ url_for('planos') }}" class="btn btn-outline">Ver Ofertas</a>
+      {% else %}
+        <a href="{{ url_for('signup') }}" class="btn btn-primary">🦋 Começar Agora</a>
+        <a href="{{ url_for('planos') }}" class="btn btn-outline">Ver Ofertas</a>
+      {% endif %}
+    </div>
+    <a href="tel:+5551983221515" class="hero-phone">📞 (51) 98322-1515 — Atendimento: 17h às 22h</a>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-logo">🦋</div>
+      <div>
+        <h2>Sobre o SOS Emocional</h2>
+        <p>Somos um serviço de terapia comprometido com seu bem-estar emocional. Com um olhar acolhedor e humanizado, nosso terapeuta oferece um espaço seguro para você falar sobre o que sente.</p>
+        <div class="trg-badge">
+          🧠 <span><strong>Nossa especialidade: TRG</strong> — Terapia de Reequilíbrio emocional, uma abordagem que integra corpo, mente e emoção para promover transformação profunda e duradoura.</span>
+        </div>
+        <p>Acreditamos que pedir ajuda é um ato de coragem. Aqui você encontra suporte profissional para ansiedade, depressão, relacionamentos, autoestima e muito mais — sempre com base em nossa especialidade TRG.</p>
+        <p><strong>Horários disponíveis:</strong> Segunda a Sexta, das 17h às 22h.</p>
+        <div class="policy-note">
+          ⚠️ <strong>Política de cancelamento:</strong> Não realizamos reembolsos após a marcação da consulta ou em casos de não comparecimento. O código do consumidor foi previamente aceito no momento do agendamento.
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px;">
+          <a href="{{ url_for('signup') }}" class="btn btn-primary">Começar Hoje</a>
+          <a href="https://wa.me/5551983221515" target="_blank" class="btn btn-outline">WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ESPECIALIDADES -->
+<section class="espec">
+  <div class="container">
+    <h2>Áreas de Atuação</h2>
+    <p class="sub">Trabalhamos com diversas questões emocionais com foco em TRG</p>
+    <div class="espec-grid">
+      <div class="espec-item">
+        <div class="e-icon">😰</div>
+        <h4>Ansiedade</h4>
+        <p>Controle do pensamento acelerado e crises de ansiedade</p>
+      </div>
+      <div class="espec-item">
+        <div class="e-icon">🌧️</div>
+        <h4>Depressão</h4>
+        <p>Suporte emocional e estratégias de reequilíbrio</p>
+      </div>
+      <div class="espec-item">
+        <div class="e-icon">💑</div>
+        <h4>Relacionamentos</h4>
+        <p>Vínculos afetivos, comunicação e limites saudáveis</p>
+      </div>
+      <div class="espec-item">
+        <div class="e-icon">🧠</div>
+        <h4>TRG — Reequilíbrio</h4>
+        <p>Nossa especialidade: integração corpo-mente-emoção</p>
+      </div>
+      <div class="espec-item">
+        <div class="e-icon">😴</div>
+        <h4>Insônia &amp; Stress</h4>
+        <p>Qualidade do sono e gestão do estresse diário</p>
+      </div>
+      <div class="espec-item">
+        <div class="e-icon">🔥</div>
+        <h4>Burnout</h4>
+        <p>Esgotamento profissional e recuperação da energia</p>
+      </div>
+      <div class="espec-item">
+        <div class="e-icon">🌱</div>
+        <h4>Autoestima</h4>
+        <p>Reconexão consigo mesmo e fortalecimento interior</p>
+      </div>
+      <div class="espec-item">
+        <div class="e-icon">💔</div>
+        <h4>Luto &amp; Perdas</h4>
+        <p>Elaboração de perdas e ressignificação da vida</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how">
+  <div class="container">
+    <h2>Como Funciona</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-icon">📝</div>
+        <h3>Escolha sua oferta</h3>
+        <p>Temos sessão gratuita de 50 min e ofertas mensais com acompanhamento completo.</p>
+      </div>
+      <div class="step">
+        <div class="step-icon">📅</div>
+        <h3>Agende sua sessão</h3>
+        <p>Preencha a ficha, escolha o horário (17h–22h) e descreva brevemente o que está sentindo.</p>
+      </div>
+      <div class="step">
+        <div class="step-icon">💜</div>
+        <h3>Receba acolhimento</h3>
+        <p>O terapeuta entra em contato. Com TRG, trabalhamos o equilíbrio de dentro para fora.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INDICAÇÃO -->
+<section class="indicacao">
+  <div class="container">
+    <div class="indicacao-card">
+      <h2>🎁 Indique e Ganhe</h2>
+      <p>Compartilhe o SOS Emocional com alguém que precisa de ajuda. Para cada indicação que se cadastrar pelo seu link, você recebe uma recompensa especial.</p>
+      <div class="indicacao-benefits">
+        <div class="ind-benefit">
+          <div class="i-icon">💜</div>
+          <h4>1 Consulta Grátis</h4>
+          <p>Ganhe uma sessão gratuita de 50 min por indicação</p>
+        </div>
+        <div class="ind-benefit">
+          <div class="i-icon">🏷️</div>
+          <h4>30% de Desconto</h4>
+          <p>Ou prefira desconto na próxima assinatura mensal</p>
+        </div>
+      </div>
+      {% if session.user_id %}
+        <button onclick="copiarLink()" class="btn btn-primary" style="font-size:1rem;padding:13px 32px;">
+          🔗 Copiar meu link de indicação
+        </button>
+        <div id="linkCopiado" style="display:none;margin-top:12px;color:var(--success);font-weight:500;">✅ Link copiado!</div>
+      {% else %}
+        <a href="{{ url_for('signup') }}" class="btn btn-primary" style="font-size:1rem;padding:13px 32px;">
+          Criar conta para indicar →
+        </a>
+      {% endif %}
+      <p style="font-size:0.8rem;color:var(--muted);margin-top:16px;margin-bottom:0;">
+        O benefício é liberado após o indicado realizar a primeira sessão.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- TERAPEUTAS -->
+<section class="terapeutas">
+  <div class="container">
+    <div class="terapeutas-card">
+      <div class="terapeutas-icon">🧑‍⚕️</div>
+      <div class="terapeutas-text">
+        <h2>Você é Terapeuta?</h2>
+        <p>O SOS Emocional também é uma plataforma para terapeutas. Se você tem formação e deseja atender pacientes por aqui, entre em contato. Trabalhamos juntos para expandir o alcance do cuidado emocional.</p>
+        <p>Buscamos profissionais comprometidos com a saúde mental, preferencialmente com conhecimento ou interesse em TRG.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <a href="https://wa.me/5551983221515?text=Olá,%20tenho%20interesse%20em%20participar%20como%20terapeuta%20no%20SOS%20Emocional"
+             target="_blank" class="btn btn-primary">💬 Quero Participar</a>
+          <a href="mailto:leomardosantos34@gmail.com?subject=Interesse em ser terapeuta SOS Emocional"
+             class="btn btn-outline">✉️ Enviar E-mail</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="container">
+  <div class="cta">
+    <h2>Pronto para começar?</h2>
+    <p>O primeiro passo é o mais importante. Estamos aqui para você.</p>
+    <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
+      <a href="{{ url_for('signup') }}" class="btn btn-primary">Sessão Gratuita (50 min)</a>
+      <a href="{{ url_for('planos') }}" class="btn btn-outline">Ver Todas as Ofertas</a>
+    </div>
+  </div>
+</div>
+
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function copiarLink() {
+  const userId = "{{ session.user_id or '' }}";
+  const link = `${window.location.origin}/signup?ref=${userId}`;
+  navigator.clipboard.writeText(link).then(() => {
+    document.getElementById('linkCopiado').style.display = 'block';
+    setTimeout(() => document.getElementById('linkCopiado').style.display = 'none', 3000);
+  });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}Criar Conta – SOS Emocional{% endblock %}
+{% block extra_css %}
+<style>
+.auth-page {
+  min-height:100vh; display:flex; align-items:center; justify-content:center;
+  padding:90px 24px 60px; position:relative; overflow:hidden;
+}
+.auth-page::before {
+  content:''; position:absolute; inset:0;
+  background: radial-gradient(ellipse 60% 50% at 70% 40%, rgba(201,168,224,0.3) 0%, transparent 70%),
+              radial-gradient(ellipse 50% 40% at 20% 70%, rgba(183,148,212,0.2) 0%, transparent 60%);
+  pointer-events:none;
+}
+.auth-card { max-width:480px; width:100%; position:relative; z-index:2; }
+
+.auth-logo { text-align:center; margin-bottom:28px; }
+.auth-logo .icon {
+  width:80px; height:80px; margin:0 auto 16px;
+  background: linear-gradient(135deg,#b794d4,#7b5ea7);
+  border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-size:2.2rem; box-shadow:0 12px 40px rgba(123,94,167,0.35);
+  animation:pulse 3s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100% { box-shadow:0 12px 40px rgba(123,94,167,0.35); }
+  50%      { box-shadow:0 12px 55px rgba(123,94,167,0.55); }
+}
+.auth-logo h2 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:2rem; font-weight:300; color:var(--text); margin-bottom:6px;
+}
+.auth-logo p { color:var(--muted); font-size:0.9rem; }
+
+.auth-card .card { padding:36px 40px; }
+
+.plano-badge {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:6px 16px; border-radius:20px;
+  background: linear-gradient(135deg,rgba(123,94,167,0.12),rgba(201,168,224,0.2));
+  border:1px solid rgba(201,168,224,0.5);
+  color:var(--deep); font-size:0.82rem; font-weight:600;
+  text-transform:uppercase; letter-spacing:.05em;
+  margin-bottom:24px;
+}
+
+.input-wrapper { position:relative; }
+.input-wrapper .input-icon {
+  position:absolute; left:14px; top:50%; transform:translateY(-50%);
+  font-size:1rem; pointer-events:none;
+}
+.input-wrapper input { padding-left:42px !important; }
+
+.btn-cadastrar {
+  width:100%; padding:14px; font-size:1rem;
+  justify-content:center; margin-top:8px;
+  background: linear-gradient(135deg,var(--deep),var(--lavender));
+  color:#fff; border-radius:50px; border:none; cursor:pointer;
+  font-family:'DM Sans',sans-serif; font-weight:500;
+  box-shadow:0 4px 20px rgba(123,94,167,0.35);
+  transition:all .25s; display:flex; align-items:center; gap:8px;
+}
+.btn-cadastrar:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(123,94,167,0.45); }
+
+.beneficios {
+  background:rgba(201,168,224,0.1); border-radius:12px;
+  padding:14px 18px; margin-bottom:24px;
+  border:1px solid rgba(201,168,224,0.25);
+}
+.beneficios p { font-size:0.82rem; color:var(--muted); margin:0; line-height:1.8; }
+.beneficios p span { margin-right:6px; }
+
+.auth-footer {
+  text-align:center; margin-top:22px;
+  color:var(--muted); font-size:0.9rem;
+}
+.auth-footer a { color:var(--deep); text-decoration:none; font-weight:600; }
+.auth-footer a:hover { text-decoration:underline; }
+
+.alert-error {
+  background:#fdeaea; color:#7a2d2d;
+  border:1px solid rgba(224,123,123,0.4);
+  border-left:4px solid var(--danger);
+  border-radius:10px; padding:10px 14px;
+  font-size:0.875rem; margin-bottom:20px;
+}
+
+.floating-butterfly {
+  position:absolute; font-size:1.8rem; opacity:0.15;
+  animation:floatBt 7s ease-in-out infinite; pointer-events:none;
+}
+.floating-butterfly:nth-child(1) { top:20%; left:4%;  animation-delay:0s; }
+.floating-butterfly:nth-child(2) { top:65%; right:5%; animation-delay:2s; font-size:1.3rem; }
+.floating-butterfly:nth-child(3) { top:35%; right:4%; animation-delay:3.5s; font-size:2rem; }
+@keyframes floatBt {
+  0%,100% { transform:translateY(0) rotate(-8deg); }
+  50%      { transform:translateY(-18px) rotate(8deg); }
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <span class="floating-butterfly">🦋</span>
+  <span class="floating-butterfly">🦋</span>
+  <span class="floating-butterfly">🦋</span>
+
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="icon">🦋</div>
+      <h2>Criar sua conta</h2>
+      <p>Dê o primeiro passo para o seu bem-estar</p>
+    </div>
+
+    <div class="card">
+      {% if erro %}
+        <div class="alert-error">⚠️ {{ erro }}</div>
+      {% endif %}
+
+      <div style="text-align:center; margin-bottom:20px;">
+        <div class="plano-badge">✦ Plano Gratuito — 50 minutos</div>
+      </div>
+
+      <div class="beneficios">
+        <p>
+          <span>✅</span> 1 sessão gratuita de 50 minutos<br>
+          <span>✅</span> Atendimento das 17h às 22h<br>
+          <span>✅</span> Análise de urgência automática<br>
+          <span>✅</span> Contato direto via WhatsApp
+        </p>
+      </div>
+
+      <form method="POST" action="/signup">
+        <div class="form-group">
+          <label>Como você se chama?</label>
+          <div class="input-wrapper">
+            <span class="input-icon">👤</span>
+            <input type="text" name="nome" required placeholder="Seu nome completo" autocomplete="name">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>E-mail</label>
+          <div class="input-wrapper">
+            <span class="input-icon">✉️</span>
+            <input type="email" name="email" required placeholder="seu@email.com" autocomplete="email">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Crie uma senha</label>
+          <div class="input-wrapper">
+            <span class="input-icon">🔒</span>
+            <input type="password" name="senha" required placeholder="Mínimo 6 caracteres" minlength="6" autocomplete="new-password">
+          </div>
+        </div>
+
+        <button type="submit" class="btn-cadastrar">
+          Criar Conta Grátis &nbsp;→
+        </button>
+      </form>
+    </div>
+
+    <div class="auth-footer">
+      Já tem conta? <a href="/login">Entrar</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhes da Ficha | SOS Emocional</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container" style="max-width: 600px;">
+        <h2>📋 Detalhes da Ficha</h2>
+        <hr>
+        
+        <div style="text-align:left;">
+            <p><strong>ID:</strong> {{ ficha[0] }}</p>
+            <p><strong>Paciente:</strong> {{ ficha[2] }}</p>
+            <p><strong>Email:</strong> {{ ficha[3] }}</p>
+            <p><strong>Telefone:</strong> {{ ficha[4] }}</p>
+            <p><strong>Horário preferido:</strong> {{ ficha[5] }}</p>
+            <p><strong>Duração:</strong> {{ ficha[11] }} minutos</p>
+            <p><strong>Urgência:</strong> 
+                {% if ficha[7] == 'ALTA' %}
+                    <span class="urgencia-alta">🔴 ALTA</span>
+                {% elif ficha[7] == 'MEDIA' %}
+                    <span class="urgencia-media">🟡 MÉDIA</span>
+                {% else %}
+                    <span class="urgencia-baixa">🟢 BAIXA</span>
+                {% endif %}
+            </p>
+            <p><strong>Data de criação:</strong> {{ ficha[8] }}</p>
+            <p><strong>Status:</strong> {{ ficha[9] }}</p>
+            {% if ficha[10] %}
+                <p><strong>Terapeuta responsável:</strong> {{ ficha[10] }}</p>
+            {% endif %}
+            
+            <h3 style="margin-top:20px;">Resumo do Motivo</h3>
+            <div style="background:#f9f9f9; padding:15px; border-radius:10px; white-space:pre-wrap;">
+                {{ ficha[6] }}
+            </div>
+            
+            <h3 style="margin-top:20px;">Feedback</h3>
+            {% if feedback %}
+                <div style="background:#e8f4fd; padding:15px; border-radius:10px;">
+                    <p><strong>Avaliação:</strong> ⭐ {{ feedback[0] }}/5</p>
+                    <p><strong>Comentário:</strong> "{{ feedback[1] }}"</p>
+                    <p><small>Data: {{ feedback[2] }}</small></p>
+                </div>
+            {% else %}
+                <p style="color:#888; font-style:italic;">Nenhum feedback registrado ainda.</p>
+            {% endif %}
+            
+            <div style="margin-top:20px; display:flex; gap:10px;">
+                <a href="/admin" class="btn-voltar">Voltar para painel</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

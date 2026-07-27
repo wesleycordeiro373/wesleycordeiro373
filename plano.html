@@ -1,0 +1,531 @@
+{% extends "base.html" %}
+{% block title %}Ofertas – SOS Emocional{% endblock %}
+{% block extra_css %}
+<style>
+.plans-page { padding:100px 24px 80px; position:relative; overflow:hidden; }
+.plans-page::before {
+  content:''; position:absolute; inset:0;
+  background: radial-gradient(ellipse 70% 40% at 50% 20%, rgba(201,168,224,0.25) 0%, transparent 70%);
+  pointer-events:none;
+}
+.plans-header { text-align:center; margin-bottom:56px; position:relative; z-index:2; }
+.plans-header h1 { font-family:'Cormorant Garamond',serif; font-size:clamp(2.4rem,5vw,3.8rem); font-weight:300; margin-bottom:14px; }
+.plans-header h1 em { font-style:italic; color:var(--deep); }
+.plans-header p { color:var(--muted); font-size:1.05rem; }
+
+/* TERAPEUTAS - NOVO ESTILO */
+.terapeutas-section { max-width:900px; margin:0 auto 56px; position:relative; z-index:2; }
+.terapeutas-section h2 {
+  font-family:'Cormorant Garamond',serif; font-size:2rem; font-weight:300;
+  text-align:center; margin-bottom:32px; color:var(--text);
+}
+.terapeutas-grid { 
+  display:grid; 
+  grid-template-columns: repeat(3, 1fr); 
+  gap: 28px; 
+  justify-items: center;
+}
+.terapeuta-card {
+  width: 100%;
+  max-width: 200px;
+  cursor: pointer;
+  text-align: center;
+  transition: transform .3s;
+}
+.terapeuta-card:hover { transform: translateY(-4px); }
+
+.terapeuta-avatar {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  margin: 0 auto 12px;
+  overflow: hidden;
+  border: 3px solid rgba(201,168,224,0.4);
+  transition: border-color .3s, box-shadow .3s;
+  box-shadow: 0 8px 28px rgba(123,94,167,0.2);
+  object-fit: cover;
+}
+.terapeuta-card.active .terapeuta-avatar {
+  border-color: var(--deep);
+  box-shadow: 0 0 0 4px rgba(123,94,167,0.2), 0 8px 28px rgba(123,94,167,0.3);
+}
+.terapeuta-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.terapeuta-name {
+  font-family:'Cormorant Garamond',serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+.terapeuta-title { 
+  color: var(--muted); 
+  font-size: 0.78rem; 
+  font-weight: 500; 
+}
+
+/* BIO EXPANDIDA */
+.terapeuta-bio-expand {
+  display: none;
+  background: var(--card-bg);
+  backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(201,168,224,0.3);
+  border-radius: 22px;
+  padding: 36px 40px;
+  margin-top: 32px;
+  text-align: left;
+  box-shadow: var(--shadow);
+}
+.terapeuta-bio-expand.open {
+  display: block;
+  animation: bioIn .4s ease;
+}
+@keyframes bioIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.terapeuta-bio-expand .bio-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.terapeuta-bio-expand .bio-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid var(--lavender);
+  flex-shrink: 0;
+}
+.terapeuta-bio-expand .bio-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.terapeuta-bio-expand .bio-name {
+  font-family:'Cormorant Garamond',serif;
+  font-size: 2rem;
+  font-weight: 400;
+  color: var(--text);
+}
+.terapeuta-bio-expand .bio-title {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.terapeuta-bio-expand .bio-text {
+  color: var(--muted);
+  line-height: 2;
+  font-size: 0.95rem;
+  white-space: pre-wrap;
+}
+.terapeuta-bio-expand .bio-text strong { color: var(--deep); }
+.terapeuta-bio-expand .bio-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0 24px;
+}
+.terapeuta-bio-expand .bio-tag {
+  padding: 4px 16px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  background: rgba(201,168,224,0.2);
+  color: var(--deep);
+  border: 1px solid rgba(201,168,224,0.4);
+}
+.bio-close-btn {
+  margin-left: auto;
+  background: none;
+  border: none;
+  font-size: 1.4rem;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color .2s;
+}
+.bio-close-btn:hover { color: var(--danger); }
+
+/* INDICAÇÃO */
+.ind-box { max-width:900px; margin:0 auto 28px; background:linear-gradient(135deg,rgba(123,94,167,0.07),rgba(201,168,224,0.13)); border:1px solid rgba(201,168,224,0.4); border-radius:16px; padding:20px 28px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; position:relative; z-index:2; }
+.ind-box p { margin:0; font-size:0.88rem; color:var(--muted); }
+
+/* PLANOS */
+.plans-section { max-width:900px; margin:0 auto 40px; position:relative; z-index:2; }
+.plans-section h2 { font-family:'Cormorant Garamond',serif; font-size:2rem; font-weight:300; text-align:center; margin-bottom:10px; }
+.plans-section .sub { text-align:center; color:var(--muted); font-size:0.9rem; margin-bottom:32px; }
+
+.plans-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+
+.plan-card { background:var(--card-bg); backdrop-filter:blur(14px); border:1.5px solid rgba(201,168,224,0.3); border-radius:20px; padding:28px 24px; transition:transform .3s,box-shadow .3s; position:relative; }
+.plan-card:hover { transform:translateY(-6px); box-shadow:0 20px 48px rgba(123,94,167,0.16); }
+.plan-card.featured { border-color:var(--lavender); box-shadow:0 10px 36px rgba(123,94,167,0.18); background:linear-gradient(160deg,rgba(255,255,255,0.95),rgba(240,232,255,0.9)); }
+.plan-ribbon { position:absolute; top:-13px; left:50%; transform:translateX(-50%); background:linear-gradient(135deg,var(--deep),var(--lavender)); color:#fff; padding:4px 18px; border-radius:20px; font-size:0.72rem; font-weight:700; letter-spacing:.07em; white-space:nowrap; }
+
+.plan-icon { font-size:1.8rem; margin-bottom:12px; }
+.plan-name { font-family:'Cormorant Garamond',serif; font-size:1.5rem; font-weight:400; margin-bottom:4px; }
+.plan-tagline { color:var(--muted); font-size:0.82rem; margin-bottom:16px; }
+
+.plan-price-area { margin-bottom:16px; }
+.plan-price-tbd {
+  display:inline-flex; align-items:center; gap:8px;
+  background:rgba(201,168,224,0.15); border:1px dashed rgba(201,168,224,0.6);
+  border-radius:10px; padding:8px 14px;
+  font-size:0.82rem; color:var(--muted); font-style:italic;
+}
+
+.plan-divider { border:none; border-top:1px solid rgba(201,168,224,0.3); margin:16px 0; }
+.plan-features { list-style:none; margin-bottom:20px; }
+.plan-features li { padding:6px 0; font-size:0.85rem; color:var(--muted); display:flex; align-items:flex-start; gap:8px; line-height:1.4; }
+.plan-features li .check { color:var(--deep); font-size:0.7rem; margin-top:3px; flex-shrink:0; }
+
+.btn-plan { width:100%; padding:11px; border-radius:50px; border:none; cursor:pointer; font-family:'DM Sans',sans-serif; font-weight:500; font-size:0.88rem; text-decoration:none; display:flex; align-items:center; justify-content:center; gap:6px; transition:all .25s; }
+.btn-plan.primary { background:linear-gradient(135deg,var(--deep),var(--lavender)); color:#fff; box-shadow:0 4px 16px rgba(123,94,167,0.3); }
+.btn-plan.primary:hover { transform:translateY(-2px); }
+.btn-plan.outline { background:transparent; color:var(--deep); border:1.5px solid var(--lavender); }
+.btn-plan.outline:hover { background:var(--soft-bg); }
+.btn-plan.gold { background:linear-gradient(135deg,#c9a227,#e8c547); color:#fff; }
+.btn-plan.disabled { background:#f0e8ff; color:var(--muted); cursor:default; pointer-events:none; }
+
+/* POLÍTICA */
+.policy-box { max-width:900px; margin:0 auto 28px; background:rgba(224,185,109,0.1); border:1px solid rgba(224,185,109,0.4); border-radius:14px; padding:14px 22px; font-size:0.84rem; color:#7a5c00; line-height:1.7; position:relative; z-index:2; }
+
+.contact-box { max-width:900px; margin:0 auto; background:var(--card-bg); border:1px solid rgba(201,168,224,0.3); border-radius:16px; padding:22px 28px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; position:relative; z-index:2; }
+
+@media(max-width:700px) {
+  .terapeutas-grid,.plans-grid { grid-template-columns:1fr; }
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="plans-page">
+
+  <div class="plans-header">
+    <h1>Nossas <em>Ofertas</em></h1>
+    <p>Escolha seu terapeuta e o plano que melhor combina com você.</p>
+  </div>
+
+  <!-- ESCOLHA O TERAPEUTA -->
+  <div class="terapeutas-section">
+    <h2>👩‍⚕️ Escolha seu Terapeuta</h2>
+    <div class="terapeutas-grid">
+
+      <!-- LEOMAR (CORRIGIDO) -->
+      <div class="terapeuta-card active" id="card-leomar" style="cursor: pointer;" onclick="toggleBio('leomar')">
+        <div class="terapeuta-avatar">
+          <img src="{{ url_for('static', filename='images/WhatsApp-Image-2026-06-25-at-22.11.57.jpg') }}" alt="Leomar Santos">
+        </div>
+        <div class="terapeuta-name">Leomar Santos</div>
+        <div class="terapeuta-title">Terapeuta TRG · Fundador</div>
+      </div>
+
+      <!-- PATRÍCIA (placeholder) -->
+      <div class="terapeuta-card" id="card-patricia" onclick="toggleBio('patricia')">
+        <div class="terapeuta-avatar" style="background:linear-gradient(135deg,#c9a8e0,#e8c4f0); display:flex; align-items:center; justify-content:center; font-size:3.5rem; color:#7b5ea7;">
+          👩‍⚕️
+        </div>
+        <div class="terapeuta-name">Patrícia</div>
+        <div class="terapeuta-title">Terapeuta TRG · Especialista</div>
+      </div>
+
+      <!-- ROSEMEIRE -->
+      <div class="terapeuta-card" id="card-rosemeire" onclick="toggleBio('rosemeire')">
+        <div class="terapeuta-avatar" style="background:linear-gradient(135deg,#a8d8a8,#4caf7d); display:flex; align-items:center; justify-content:center; font-size:3.5rem; color:#fff;">
+          🌱
+        </div>
+        <div class="terapeuta-name">Rosemeire</div>
+        <div class="terapeuta-title">Terapeuta TRG · Especialista</div>
+      </div>
+
+    </div>
+
+    <!-- BIO EXPANDIDA DO LEOMAR (2 PARTES) -->
+    <div class="terapeuta-bio-expand open" id="bio-leomar">
+      <div class="bio-header">
+        <div class="bio-avatar">
+          <img src="{{ url_for('static', filename='images/WhatsApp-Image-2026-06-25-at-22.11.57.jpg') }}" alt="Leomar Santos">
+        </div>
+        <div>
+          <div class="bio-name">Leomar Santos</div>
+          <div class="bio-title">Terapeuta TRG · Fundador do SOS Emocional</div>
+        </div>
+        <button class="bio-close-btn" onclick="fecharBio('leomar')">✕</button>
+      </div>
+
+      <div class="bio-tags">
+        <span class="bio-tag">TRG</span>
+        <span class="bio-tag">Ansiedade</span>
+        <span class="bio-tag">Depressão</span>
+        <span class="bio-tag">Relacionamentos</span>
+        <span class="bio-tag">Autoestima</span>
+        <span class="bio-tag">Luto</span>
+        <span class="bio-tag">Burnout</span>
+      </div>
+
+      <!-- PARTE 1: SOBRE O TERAPEUTA -->
+      <div style="margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid rgba(201,168,224,0.3);">
+        <h4 style="font-family:'Cormorant Garamond',serif; font-size:1.3rem; font-weight:400; color:var(--deep); margin-bottom:10px;">
+          🧑‍⚕️ Sobre o Terapeuta
+        </h4>
+        <div class="bio-text" style="margin-top:0;">
+          Me chamo <strong>Leomar Santos</strong>. Sou terapeuta especializado em <strong>Terapia de Reprocessamento Generativo (TRG)</strong>, uma abordagem que integra corpo, mente e emoção para promover transformação profunda e duradoura.
+          <br><br>
+          Minha jornada profissional inclui experiências em <strong>segurança pública e transporte</strong>, o que me deu uma visão única sobre a resiliência humana, o estresse e a necessidade de equilíbrio emocional. Hoje, dedico minha vida a ajudar pessoas a encontrarem ordem, clareza e paz interior.
+        </div>
+      </div>
+
+      <!-- PARTE 2: TRAJETÓRIA E MISSÃO -->
+      <div>
+        <h4 style="font-family:'Cormorant Garamond',serif; font-size:1.3rem; font-weight:400; color:var(--deep); margin-bottom:10px;">
+          🌟 Minha Trajetória & Missão
+        </h4>
+        <div class="bio-text">
+          Minha missão de vida sempre foi proteger, guiar e servir às pessoas. Como <strong>ex-militar e policial aposentado</strong>, aprendi a olhar nos olhos da dor e do conflito. Anos mais tarde, como <strong>motorista carreteiro</strong>, vivi a solidão do horizonte e o valor do autoconhecimento na solitude.
+          <br><br>
+          Cada quilômetro que rodei e cada farda que vesti foram um grande laboratório sobre o comportamento humano real. Entendi que a maior segurança que podemos oferecer a alguém não é externa, mas interna.
+          <br><br>
+          Foi no meu próprio processo de ascensão espiritual e busca por sentido que encontrei na terapia o meu propósito definitivo. No <strong>SOS Emocional</strong>, você encontrará um ambiente seguro, totalmente sigiloso e livre de julgamentos.
+          <br><br>
+          <strong>Vamos alinhar o seu caminho juntos?</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- BIO DA PATRÍCIA -->
+    <div class="terapeuta-bio-expand" id="bio-patricia">
+      <div class="bio-header">
+        <div class="bio-avatar" style="background:linear-gradient(135deg,#c9a8e0,#e8c4f0); display:flex; align-items:center; justify-content:center; font-size:2.5rem; color:#7b5ea7;">
+          👩‍⚕️
+        </div>
+        <div>
+          <div class="bio-name">Patrícia</div>
+          <div class="bio-title">Terapeuta TRG · Especialista</div>
+        </div>
+        <button class="bio-close-btn" onclick="fecharBio('patricia')">✕</button>
+      </div>
+      <div class="bio-tags">
+        <span class="bio-tag">TRG</span>
+        <span class="bio-tag">Burnout</span>
+        <span class="bio-tag">Luto</span>
+        <span class="bio-tag">Estresse</span>
+        <span class="bio-tag">Autoestima</span>
+      </div>
+      <div class="bio-text">
+<strong>Patrícia</strong> é terapeuta especializada em Terapia de Reprocessamento Generativo, com foco no acolhimento de pessoas que vivenciam burnout, luto, estresse crônico e traumas emocionais.
+
+Sua abordagem integrativa combina técnicas de regulação emocional com a sabedoria da TRG, promovendo um espaço seguro para que você possa ressignificar suas experiências e recuperar o equilíbrio interior.
+
+Com anos de experiência no atendimento clínico, Patrícia acredita que a cura acontece quando nos permitimos ser verdadeiramente ouvidos. Seu compromisso é com a transformação genuína e duradoura de cada pessoa que acolhe.
+      </div>
+    </div>
+
+    <!-- BIO DA ROSEMEIRE -->
+    <div class="terapeuta-bio-expand" id="bio-rosemeire">
+      <div class="bio-header">
+        <div class="bio-avatar" style="background:linear-gradient(135deg,#a8d8a8,#4caf7d); display:flex; align-items:center; justify-content:center; font-size:2.5rem; color:#fff;">
+          🌱
+        </div>
+        <div>
+          <div class="bio-name">Rosemeire Ferreira Da Cruz</div>
+          <div class="bio-title">Terapeuta TRG · Especialista</div>
+        </div>
+        <button class="bio-close-btn" onclick="fecharBio('rosemeire')">✕</button>
+      </div>
+      <div class="bio-tags">
+        <span class="bio-tag">TRG</span>
+        <span class="bio-tag">Casamento</span>
+        <span class="bio-tag">Autoestima</span>
+        <span class="bio-tag">Ansiedade</span>
+        <span class="bio-tag">Autoconhecimento</span>
+      </div>
+      <div class="bio-text">
+Bem-vindo(a) à jornada de autoconhecimento e transformação! Sou <strong>Rosemeire Ferreira Da Cruz</strong>, terapeuta especializada em Terapia de Reprocessamento Generativo, comprometida com o bem-estar emocional e o crescimento pessoal.
+
+Com uma formação robusta e uma paixão inabalável por auxiliar as pessoas em sua trajetória de autodescoberta, estou aqui para ajudar você a escrever uma nova história de vida.
+
+Meu trabalho se concentra em questões de relacionamento, autoestima, ansiedade e desenvolvimento pessoal. Acredito que cada pessoa tem dentro de si a capacidade de se transformar, e meu papel é guiar esse processo com acolhimento, respeito e conhecimento técnico.
+
+Vamos juntos construir uma vida mais leve, equilibrada e significativa.
+      </div>
+    </div>
+
+  </div>
+
+  <!-- INDICAÇÃO -->
+  <div class="ind-box">
+    <div>
+      <p><strong>🎁 Indique um amigo e ganhe!</strong></p>
+      <p>Cada indicação cadastrada te dá <strong>30% de desconto</strong> ou <strong>1 consulta grátis</strong>.</p>
+    </div>
+    {% if session.user_id %}
+    <button onclick="copiarLink()" style="padding:10px 22px;border-radius:50px;border:1.5px solid var(--lavender);background:transparent;color:var(--deep);font-family:'DM Sans',sans-serif;font-weight:500;font-size:0.88rem;cursor:pointer;">
+      🔗 Copiar link de indicação
+    </button>
+    {% else %}
+    <a href="{{ url_for('signup') }}" style="padding:10px 22px;border-radius:50px;border:1.5px solid var(--lavender);background:transparent;color:var(--deep);font-family:'DM Sans',sans-serif;font-weight:500;font-size:0.88rem;text-decoration:none;">
+      Criar conta para indicar
+    </a>
+    {% endif %}
+  </div>
+
+  <!-- PLANOS -->
+  <div class="plans-section">
+    <h2>Escolha seu Plano</h2>
+    <p class="sub" id="planos-sub">Selecione um terapeuta acima para continuar</p>
+    <div class="plans-grid">
+
+      <!-- GRÁTIS -->
+      <div class="plan-card">
+        <div class="plan-icon">🌱</div>
+        <div class="plan-name">Grátis</div>
+        <div class="plan-tagline">Dê o primeiro passo</div>
+        <div class="plan-price-area">
+          <div class="plan-price-tbd">💰 R$ 0,00</div>
+        </div>
+        <hr class="plan-divider">
+        <ul class="plan-features">
+          <li><span class="check">✦</span> 1 sessão de <strong>50 minutos</strong></li>
+          <li><span class="check">✦</span> Horários das 17h às 22h</li>
+          <li><span class="check">✦</span> Ficha de agendamento online</li>
+          <li><span class="check">✦</span> Confirmação via WhatsApp</li>
+        </ul>
+        <button class="btn-plan disabled">✅ Já ativo</button>
+      </div>
+
+      <!-- MENSAL -->
+      <div class="plan-card featured">
+        <div class="plan-ribbon">✦ MAIS POPULAR</div>
+        <div class="plan-icon">💜</div>
+        <div class="plan-name">Mensal</div>
+        <div class="plan-tagline">Acompanhamento contínuo</div>
+        <div class="plan-price-area">
+          <div class="plan-price-tbd">🕐 Valor a definir</div>
+        </div>
+        <hr class="plan-divider">
+        <ul class="plan-features">
+          <li><span class="check">✦</span> <strong>4 sessões</strong> de 50 min/mês</li>
+          <li><span class="check">✦</span> Horários das 17h às 22h</li>
+          <li><span class="check">✦</span> Chat prioritário WhatsApp</li>
+          <li><span class="check">✦</span> Histórico e feedback</li>
+          <li><span class="check">✦</span> Prioridade no agendamento</li>
+        </ul>
+        <button class="btn-plan primary" onclick="agendarComTerapeuta('mensal')">Contratar →</button>
+      </div>
+
+      <!-- ANUAL -->
+      <div class="plan-card">
+        <div class="plan-icon">⭐</div>
+        <div class="plan-name">VIP Anual</div>
+        <div class="plan-tagline">Cuidado o ano todo</div>
+        <div class="plan-price-area">
+          <div class="plan-price-tbd">🕐 Valor a definir</div>
+        </div>
+        <hr class="plan-divider">
+        <ul class="plan-features">
+          <li><span class="check">✦</span> <strong>12 sessões</strong> de 50 min/ano</li>
+          <li><span class="check">✦</span> Horários das 17h às 22h</li>
+          <li><span class="check">✦</span> Grupo de apoio exclusivo</li>
+          <li><span class="check">✦</span> Suporte ilimitado WhatsApp</li>
+          <li><span class="check">✦</span> Relatório mensal de progresso</li>
+        </ul>
+        <button class="btn-plan gold" onclick="agendarComTerapeuta('anual')">Contratar ✦</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- POLÍTICA -->
+  <div class="policy-box">
+    ⚠️ <strong>Política de cancelamento:</strong> Não realizamos reembolsos após a marcação da consulta ou em casos de não comparecimento, conforme o Código do Consumidor aceito no agendamento.
+  </div>
+
+  <!-- CONTATO -->
+  <div class="contact-box">
+    <div>
+      <p style="margin:0;font-size:0.9rem;color:var(--muted);"><strong style="color:var(--text);">📞 Dúvidas? Fale conosco</strong></p>
+      <p style="margin:4px 0 0;font-size:0.82rem;color:var(--muted);">Atendimento das 17h às 22h, de segunda a sexta.</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+      <a href="https://wa.me/5551983221515" target="_blank"
+         style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;background:#25d366;color:#fff;border-radius:50px;text-decoration:none;font-size:0.88rem;font-weight:500;">
+        💬 WhatsApp
+      </a>
+      <a href="{{ url_for('dashboard') }}" style="padding:10px 20px;border-radius:50px;border:1.5px solid var(--lavender);color:var(--deep);text-decoration:none;font-size:0.88rem;font-weight:500;">
+        ← Voltar
+      </a>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+let terapeutaSelecionado = 'leomar';
+
+function toggleBio(nome) {
+  // Fecha todas as bios
+  document.querySelectorAll('.terapeuta-bio-expand').forEach(b => b.classList.remove('open'));
+  
+  // Remove active de todos os cards
+  document.querySelectorAll('.terapeuta-card').forEach(c => c.classList.remove('active'));
+  
+  // Ativa o card clicado
+  const card = document.getElementById('card-' + nome);
+  if (card) card.classList.add('active');
+  
+  // Abre a bio correspondente
+  const bio = document.getElementById('bio-' + nome);
+  if (bio) bio.classList.add('open');
+  
+  terapeutaSelecionado = nome;
+  
+  const nomes = { leomar: 'Leomar Santos', patricia: 'Patrícia', rosemeire: 'Rosemeire Ferreira Da Cruz' };
+  const nomeExibido = nomes[nome] || nome;
+  document.getElementById('planos-sub').textContent = `Terapeuta selecionado(a): ${nomeExibido} — escolha seu plano abaixo`;
+  
+  // Scroll suave para a bio
+  if (bio) {
+    setTimeout(() => {
+      bio.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  }
+}
+
+function fecharBio(nome) {
+  const bio = document.getElementById('bio-' + nome);
+  if (bio) bio.classList.remove('open');
+  const card = document.getElementById('card-' + nome);
+  if (card) card.classList.remove('active');
+}
+
+function agendarComTerapeuta(plano) {
+  if (!terapeutaSelecionado) {
+    alert('⚠️ Por favor, selecione um terapeuta antes de continuar.');
+    document.querySelector('.terapeutas-section').scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+  const nomes = { leomar: 'Leomar Santos', patricia: 'Patrícia', rosemeire: 'Rosemeire Ferreira Da Cruz' };
+  const nome = nomes[terapeutaSelecionado] || terapeutaSelecionado;
+  const msg = `Olá! Gostaria de contratar o plano ${plano} com ${nome} pelo SOS Emocional.`;
+  window.open(`https://wa.me/5551983221515?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+function copiarLink() {
+  const userId = "{{ session.user_id or '' }}";
+  const link = `${window.location.origin}/signup?ref=${userId}`;
+  navigator.clipboard.writeText(link).then(() => alert('✅ Link copiado!\n\n' + link));
+}
+
+// Abrir bio do Leomar por padrão
+document.addEventListener('DOMContentLoaded', function() {
+  toggleBio('leomar');
+});
+</script>
+{% endblock %}

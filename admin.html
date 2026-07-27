@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Painel do Terapeuta | SOS Emocional{% endblock %}
+{% block extra_css %}
+<style>
+.admin-page { padding:90px 24px 60px; max-width:1000px; margin:0 auto; }
+.admin-page h2 { font-family:'Cormorant Garamond',serif; font-size:2.2rem; font-weight:300; margin-bottom:24px; }
+.stats { display:flex; gap:16px; flex-wrap:wrap; margin-bottom:32px; }
+.stat { background:var(--card-bg); border:1px solid rgba(201,168,224,0.3); border-radius:14px; padding:20px 24px; flex:1; min-width:120px; text-align:center; }
+.stat h3 { font-family:'Cormorant Garamond',serif; font-size:2rem; color:var(--deep); margin:6px 0 2px; }
+.stat small { color:var(--muted); font-size:0.82rem; }
+.ficha-row { background:var(--card-bg); border:1px solid rgba(201,168,224,0.3); border-radius:14px; padding:18px 20px; margin-bottom:12px; }
+.ficha-row.alta  { border-left:4px solid #e07b7b; }
+.ficha-row.media { border-left:4px solid #e0b96d; }
+.ficha-row.baixa { border-left:4px solid #6dbe99; }
+.ficha-top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+.ficha-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.ficha-actions select { padding:6px 10px; border-radius:8px; border:1.5px solid rgba(201,168,224,0.4); font-family:'DM Sans',sans-serif; font-size:0.85rem; }
+.contact-info { background:rgba(201,168,224,0.15); border-radius:12px; padding:14px 18px; margin-bottom:24px; font-size:0.9rem; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="admin-page">
+  <h2>🧘 Painel do Terapeuta</h2>
+
+  <div class="contact-info">
+    📞 Seu contato: <strong style="color:#25d366;">51 98322-1515 (WhatsApp)</strong>
+    &nbsp;|&nbsp; ✉️ leomardosantos34@gmail.com
+  </div>
+
+  <div class="stats">
+    <div class="stat"><small>Total de fichas</small><h3>{{ total_fichas }}</h3></div>
+    <div class="stat"><small style="color:#e07b7b;">🔴 Urgência ALTA</small><h3 style="color:#e07b7b;">{{ alta_count }}</h3></div>
+    <div class="stat"><small style="color:#e0b96d;">🟡 Urgência MÉDIA</small><h3 style="color:#e0b96d;">{{ media_count }}</h3></div>
+    <div class="stat"><small>⭐ Média avaliações</small><h3>{{ media_avaliacao or '—' }}/5</h3></div>
+  </div>
+
+  <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:300;margin-bottom:16px;">Todas as Fichas</h3>
+
+  {% for ficha in fichas %}
+  <div class="ficha-row {{ ficha[6].lower() }}">
+    <div class="ficha-top">
+      <div>
+        <strong>{{ ficha[1] }}</strong> <small style="color:var(--muted);">({{ ficha[9] }})</small><br>
+        <small>📧 {{ ficha[2] }} &nbsp;|&nbsp; 📱 {{ ficha[3] }} &nbsp;|&nbsp; 🕐 {{ ficha[4] }}</small><br>
+        <small style="color:var(--muted);">{{ ficha[5][:100] }}{% if ficha[5]|length > 100 %}...{% endif %}</small><br>
+        <small>
+          ⏱️ {{ ficha[10] }} min &nbsp;|&nbsp;
+          Urgência:
+          {% if ficha[6] == 'ALTA' %}<span class="badge badge-alta">🔴 ALTA</span>
+          {% elif ficha[6] == 'MEDIA' %}<span class="badge badge-media">🟡 MÉDIA</span>
+          {% else %}<span class="badge badge-baixa">🟢 BAIXA</span>{% endif %}
+          &nbsp;|&nbsp; 📅 {{ ficha[7] }}
+          &nbsp;|&nbsp; Status: <span id="status-{{ ficha[0] }}">{{ ficha[8] }}</span>
+        </small>
+      </div>
+      <div class="ficha-actions">
+        <select id="select-status-{{ ficha[0] }}">
+          <option value="pendente" {% if ficha[8] == 'pendente' %}selected{% endif %}>Pendente</option>
+          <option value="em_atendimento" {% if ficha[8] == 'em_atendimento' %}selected{% endif %}>Em atendimento</option>
+          <option value="concluido" {% if ficha[8] == 'concluido' %}selected{% endif %}>Concluído</option>
+        </select>
+        <button onclick="atualizarStatus('{{ ficha[0] }}')" class="btn btn-primary" style="padding:6px 14px;font-size:0.82rem;">Salvar</button>
+        <a href="/admin/ficha/{{ ficha[0] }}" class="btn btn-outline" style="padding:6px 14px;font-size:0.82rem;">Detalhes</a>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div style="text-align:center;padding:40px;color:var(--muted);">
+    <span style="font-size:3rem;">📋</span>
+    <p style="margin-top:12px;">Nenhuma ficha recebida ainda.</p>
+  </div>
+  {% endfor %}
+
+  <div style="margin-top:24px;">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline">← Voltar para meu painel</a>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function atualizarStatus(fichaId) {
+  const status = document.getElementById(`select-status-${fichaId}`).value;
+  fetch(`/admin/ficha/${fichaId}/status`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status: status })
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (d.status === 'sucesso') {
+      document.getElementById(`status-${fichaId}`).textContent = status;
+      alert('✅ Status atualizado!');
+    } else { alert('Erro: ' + d.msg); }
+  });
+}
+</script>
+{% endblock %}
